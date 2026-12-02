@@ -11,3 +11,4 @@ __pycache__/
 .cache/
 runs/
 .claude/
+.playwright-mcp/

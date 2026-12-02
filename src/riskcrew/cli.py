@@ -8,6 +8,8 @@ import os
 import uuid
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from riskcrew.config import load_faults
 from riskcrew.faults import InjectedCrash
 from riskcrew.graph import build_graph, sqlite_checkpointer
@@ -70,6 +72,7 @@ def _eval(action: str, vks_dir: Path, analyst: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     parser = argparse.ArgumentParser(prog="riskcrew")
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="Run the pipeline")

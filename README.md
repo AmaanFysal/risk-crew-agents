@@ -1,14 +1,65 @@
 # RiskCrew
 
-A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home. A planner, a data analyst agent, a guidance researcher and an outdoor data fetcher work in parallel; a writer drafts the report and a judge checks it. Any worker can be made to fail, and the report still comes out with the gap declared.
+[![tests](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml)
 
-Status: phases 0 to 4 and 6 done; the interface and write-up (phase 7) are next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst hybrid` routes questions to the Claude agent analyst and the full report to the rules (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+A LangGraph pipeline that writes a weekly indoor air quality report for a small UK care home, and keeps working when part of it fails. Any worker can be made to time out, error or return bad output; the report still comes out, with the gap or the fallback declared. Questions from the manager ("was the Lounge ventilated at lunch?", "any sensor problems?") go to a Claude agent with tools; the full weekly report comes from fixed rules, because they scored better on it.
 
-## Results so far
+<p align="center">
+  <img src="docs/images/side-by-side.png" width="860" alt="The same weekly report run twice: normally, and with the outdoor air API failing. The fault run shows the outdoor section as cached, with a flag saying Open-Meteo was unavailable after 3 attempts and when the cached data was fetched.">
+</p>
 
-Three analysts, scored in code against answer keys from the simulator's true air (`riskcrew eval run`, full tables in `results/`). One run each.
+## What it shows
 
-| Request | Fixed analyst (rules) | Agent (Claude Haiku 5.5 with tools) | Routed: rules for the full report, agent for questions |
+- **Recovery as a designed feature.** Per-worker timeouts, retries with exponential backoff on failures that can recover, fallbacks (cached outdoor data, the fixed analyst standing in for a failed agent), declared gaps, and resuming a crashed run from its checkpoint without redoing finished work. All twelve fault runs in the recovery eval produce a report.
+- **Figures that can be trusted.** Every number in a finding must appear in the tool result it cites; a code check enforces it, sends a bad answer back once, and drops what still fails.
+- **An agent only where it pays.** Measured against a fixed analyst on answer keys built from the simulator's true air: the agent wins every focused question and loses the full report, so requests are routed accordingly.
+- **Honest data.** Synthetic indoor sensor data from a [virtual Kaiterra sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) with known problems planted in it, including sensor faults that look like air problems or hide real ones; real outdoor air and weather from Open-Meteo.
+
+## How it works
+
+```mermaid
+flowchart LR
+  R[Request] --> P[Planner<br/><i>stub</i>]
+  P --> A["Analyst<br/>rules for the full report,<br/>Claude agent for questions"]
+  P --> G["Guidance researcher<br/><i>placeholder</i>"]
+  P --> O["Outdoor data<br/>Open-Meteo"]
+  A -. "retries spent" .-> AF[Fixed analyst<br/>fallback]
+  O -. "retries spent" .-> OC[Cached outdoor<br/>data]
+  A & G & O & AF & OC --> W[Writer]
+  W --> J[Judge<br/><i>stub</i>]
+  J --> Q{Gate}
+  Q -- "approved, or 2 rejections" --> Out[Report with flags]
+  Q -- "rejected: re-run failed sections" --> P
+```
+
+- **Workers run in parallel** (LangGraph `Send`). Each section is its own key in the state, so one can be re-run without the others.
+- **The analyst agent** is Claude Haiku 5.5 with nine tools over the sensor API and Open-Meteo (summaries, daily profiles, exceedances, device status, outdoor air). Tools return summaries, never raw minute readings, and each result is stored as evidence with an id. A loop in code enforces a budget of 20 tool calls and the figure check. One cheap Haiku call decides whether a request is the full report or a question.
+- **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes.
+- **Checkpoints** go to SQLite; a crashed run resumes with `--resume`.
+
+Not built yet: the planner, the guidance researcher (which will cite UK guidance through [GuideSearch](https://github.com/AmaanFysal/guide-search-rag)) and the LLM judge are placeholders, so the judge-driven re-run loop is tested only with a scripted judge. LangSmith tracing is not set up.
+
+## Results
+
+### Recovery
+
+Each fault switched on alone, end to end on the simulator (`riskcrew eval faults`, `results/faults/`, one run each):
+
+| Fault | What happened |
+|---|---|
+| Outdoor API error or timeout | Cached outdoor data, flagged with when it was fetched; the rest unchanged |
+| Sensor API down | Indoor section declared missing with the reason; the rest of the report intact |
+| Analyst error or timeout on a question | The fixed analyst answered instead, flagged as a fallback (recall 1.00, precision 0.40) |
+| Bad output | From the agent: caught by the figure check and corrected on resubmit. From the rules: section flagged low confidence |
+| An agent tool fails | The agent still found the sensor problem and said which checks it could not make |
+| Guidance researcher error | Guidance declared missing |
+| Crash after the workers | Resumed from the checkpoint with the same result, without re-running the workers |
+
+### Analysts
+
+Scored in code against answer keys from the simulator's true air (`riskcrew eval run`, `results/`). One run each.
+
+| Request | Fixed analyst (rules) | Agent (Claude Haiku 5.5 with tools) | Routed (what the pipeline uses) |
 |---|---|---|---|
 | Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) | recall 0.80 to 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
@@ -17,56 +68,69 @@ Three analysts, scored in code against answer keys from the simulator's true air
 | Bedrooms overnight | precision 0.20 | precision 0.50 | precision 0.57 |
 | Cost for all 15 requests | free | about $0.09 | about $0.04 |
 
-The routed analyst is the one the pipeline uses (`--analyst hybrid`). See [docs/decisions.md](docs/decisions.md) for how these numbers were reached, including a checker bug that first made the agent look worse than it was.
+**Limits.** Each figure is one run, and the agent's answers vary between runs. The agent's prompt was adjusted on the same cases it is scored on. The answer keys use the same rules as the fixed analyst, so its near-perfect detection mostly measures the sensor's small error. The indoor data is synthetic. [docs/decisions.md](docs/decisions.md) has how each number was reached, including a figure-checker bug that first made the agent look worse than it was.
 
-## Quick start
+## Running it
 
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/), and for real data a checkout of [virtual-kaiterra-sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) (Node 22, pnpm). For the agent, put `ANTHROPIC_API_KEY` in `.env` (see `.env.example`).
 
 ```bash
 uv sync
-uv run riskcrew run --stub      # stub nodes: no simulator or network needed
+uv run riskcrew run --stub      # stub nodes: no simulator, network or key needed
 ```
 
-With the simulator serving the week on port 8790 (see Sensor data below), `uv run riskcrew run` writes the real report. `uv run riskcrew eval run --vks-dir <simulator checkout>` runs and scores every case.
+Serve the care home week from the simulator checkout (port 8790):
+
+```bash
+pnpm -s vks serve --key demo --scenario <riskcrew>/data/scenarios/care-week-lounge.json --scenario <riskcrew>/data/scenarios/care-week-room1.json --scenario <riskcrew>/data/scenarios/care-week-room2.json --scenario <riskcrew>/data/scenarios/care-week-ensuite1.json
+```
+
+Then:
+
+```bash
+uv run riskcrew run --analyst hybrid                 # the report, in the terminal
+uv run streamlit run app/streamlit_app.py            # the side-by-side view
+uv run uvicorn riskcrew.api:app --port 8100          # POST /runs, GET /runs/{thread_id}
+```
 
 ### Fault demo
 
-With the simulator serving the week (see Sensor data below), run once normally, which also caches the outdoor data, then switch a fault on:
+Run once normally (this also caches the outdoor data), then switch a fault on:
 
 ```bash
-uv run riskcrew run --analyst hybrid
 RISKCREW_FAULTS="outdoor=error" uv run riskcrew run --analyst hybrid
 ```
 
-The second report uses the cached outdoor data and says when it was fetched, and the run log shows the failure and the fallback. The switches are in `config/faults.yaml`:
+The switches, in `config/faults.yaml` or `RISKCREW_FAULTS`:
 
 | Switch | Modes | What happens |
 |---|---|---|
 | `outdoor` | `error`, `timeout` | Retries with backoff, then cached outdoor data, marked with its fetch time |
-| `sensor_api` | `down` | The sensor API refuses connections: the indoor section is declared missing, the rest of the report stands |
+| `sensor_api` | `down` | The sensor API refuses connections: the indoor section is declared missing |
 | `analyst` | `error`, `timeout` | Retries, then the fixed analyst answers instead of the agent, marked as a fallback |
-| `analyst` | `bad_output` | A finding gets a figure that is in no evidence: the figure check sends it back to the agent, or marks the fixed analyst's section low confidence |
-| `agent_tool` | `error` | The agent's device status tool fails; the agent works around it and says what it could not check |
+| `analyst` | `bad_output` | A finding gets a figure that is in no evidence: the figure check sends it back to the agent, or flags the fixed analyst's section |
+| `agent_tool` | `error` | The agent's device status tool fails; the agent says what it could not check |
 | `researcher` | `error`, `timeout` | Guidance declared missing |
-| `writer` | `crash` | The run dies after the workers; resume it with the command it prints |
+| `writer` | `crash` | The run dies after the workers; it prints the `--resume` command that finishes it |
 
-`uv run riskcrew eval faults --vks-dir <simulator checkout>` runs every fault on its own and writes `results/faults/summary.md`: all 12 runs produce a report and recover as above. Without the simulator, `--stub` shows the retries, the declared gaps and crash and resume on stub nodes; the stubs have no fallbacks, so a failed outdoor section is declared missing rather than cached.
+The stub nodes (`--stub`) show the retries, declared gaps and crash and resume without the simulator, but have no fallbacks.
 
-Resume a run that stopped part way, from its last checkpoint:
-
-```bash
-uv run riskcrew run --resume --thread-id <id>
-```
-
-Tests: `uv run pytest`. The scenario tests that need the simulator run only with `VKS_DIR` set to a checkout of [virtual-kaiterra-sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor).
-
-## Sensor data
-
-`data/scenarios/` holds a care home's week, one scenario per room, with known problems planted in the air and three versions with a misbehaving sensor. The [virtual Kaiterra sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) serves them through a Kaiterra-compatible API. From a checkout of it:
+### Evaluation and tests
 
 ```bash
-pnpm -s vks serve --key demo --scenario /path/to/risk-crew-agents/data/scenarios/care-week-lounge.json --scenario /path/to/risk-crew-agents/data/scenarios/care-week-room1.json
+uv run riskcrew eval keys   --vks-dir <simulator checkout>                    # answer keys from the true air
+uv run riskcrew eval run    --vks-dir <simulator checkout> --analyst hybrid   # every case and request
+uv run riskcrew eval faults --vks-dir <simulator checkout>                    # each fault on its own
+uv run pytest                                                                  # VKS_DIR=<checkout> adds the simulator tests
 ```
 
-The scenarios are described in [docs/plan.md](docs/plan.md#indoor-virtual-kaiterra-sensor-unchanged).
+## Data and credits
+
+- **Indoor:** `data/scenarios/` holds a care home's week (Mon 2 to Sun 8 Nov 2026), one scenario per room, using the rooms and meal times of the [virtual care home](https://github.com/AmaanFysal/virtual-care-home), plus versions with the sensor offline, its modules swapped, outliers, CO2 readings drifting low, and an outage over Thursday's lunch. Synthetic: no real care home data.
+- **Outdoor:** air quality from the Copernicus Atmosphere Monitoring Service (CAMS) via [Open-Meteo](https://open-meteo.com/), and weather from Open-Meteo, for London; CC BY 4.0.
+- **Thresholds:** HSE guidance on CO2 monitors; WHO global air quality guidelines (2021). The humidity threshold's source is still to confirm.
+
+## Docs
+
+- [docs/plan.md](docs/plan.md): the design, phases and evaluation plan.
+- [docs/decisions.md](docs/decisions.md): what was decided at each phase and why, with the numbers.
