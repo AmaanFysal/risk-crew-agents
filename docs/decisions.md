@@ -19,3 +19,13 @@ What was decided at each phase and why. The plan is in [plan.md](plan.md).
 - **No false-alarm drift.** The simulator keeps healthy readings within the sensor's spec envelope by design, so the sensor faults are the ones it can produce: going offline, a module swap with warm-up, and outliers.
 - **Tuned for margin.** The Lounge runs at 0.4 air changes an hour with a relative helping at lunch, and the bedrooms at 0.25, so the planted issues hold across six seeds (lunch above 1,500 ppm for 21 to 55 minutes a day; Room 1 above 1,000 ppm for 3 to 7.7 hours a night).
 - **Planted issues are tested against the simulator** when `VKS_DIR` is set; CI runs only the structure tests, since it has no simulator checkout.
+
+## Phase 2: clients (2026-12-02)
+
+- **Two kinds of failure.** Every client raises `UpstreamUnavailable` (a `ConnectionError`) for timeouts, refused connections and 5xx, which the graph retries, and `UpstreamRejected` for 4xx, which it does not: a bad key or an unknown device fails the same way every time.
+- **History pages are followed in the client.** The Kaiterra API pages back through time at 1,440 points per series; the client follows `_links.next`, adds the key the link leaves out, and merges and sorts the points. A cap of 100 pages stops a bad link looping. The first version passed the key as `params`, which httpx uses to replace the link's whole query string, so it fetched the first page forever; a test now covers it, and a raw week from the running simulator comes back as 10,080 points over 7 pages.
+- **Pipeline names for readings.** `rco2`, `rpm25c` and so on become `co2`, `pm25`, matching the scenarios and thresholds. The simulator reports TVOC as both `tvoc` and `rtvoc`; the client keeps one.
+- **The outdoor cache lives in the client, the fallback decision in the graph.** `fetch()` saves every good response with its fetch time; `cached()` returns it marked as cached. Which to use when the API is down is the outdoor node's job (phase 6).
+- **GuideSearch "not found" is an answer, not an error.** `found: false` comes back as a normal result, so the researcher can declare the gap.
+- **Location.** London, because the care home sim uses London weather.
+- **Recorded responses** are real (tests/fixtures/README.md). The GuideSearch ones cost two answer calls, about $0.03.

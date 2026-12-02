@@ -247,7 +247,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 |---|---|---|
 | 0 | Care home week scenarios | Done 2026-12-02: seven scenario files in `data/scenarios/`, served by the unchanged simulator; planted issues tested. Answer key files come with phase 3 |
 | 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
-| 2 | Clients | Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
+| 2 | Clients | Done 2026-12-02: Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Baseline analyst, simple writer, figure check, `run_eval.py` scores issue recall and false alarms. First end-to-end report |
 | 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run and results committed |
 | 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run |
