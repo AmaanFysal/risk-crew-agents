@@ -80,7 +80,7 @@ def make_error_handler(node: str, max_attempts: int, fallback: Any = None):
     """Runs once retries are used up. Tries the worker's fallback if it has one;
     otherwise, or if that fails too, records the section as missing. The run goes on."""
 
-    async def handle(task: WorkerTask, error: NodeError) -> dict:
+    async def handle(task: WorkerTask, error: NodeError) -> Command:
         reason = _describe(error.error)
         if isinstance(error.error, RETRYABLE):
             reason += f"; gave up after {max_attempts} attempts"
@@ -89,12 +89,18 @@ def make_error_handler(node: str, max_attempts: int, fallback: Any = None):
             try:
                 section = await fallback(task, reason)
                 events.append(Event(node=node, kind="fallback", detail=section.note))
-                return {"sections": {task["section"]: section}, "events": events}
+                return Command(
+                    goto="writer", update={"sections": {task["section"]: section}, "events": events}
+                )
             except Exception as e:  # the fallback failed too: declare the gap
                 reason += f"; fallback failed: {_describe(e)}"
                 events.append(Event(node=node, kind="failed", detail=f"fallback: {_describe(e)}"))
         section = Section(name=task["section"], status="missing", note=reason)
-        return {"sections": {task["section"]: section}, "events": events}
+        # Go on to the writer explicitly: a failed node's own edge does not run, so
+        # when every worker in a pass fails, nothing else would start the writer.
+        return Command(
+            goto="writer", update={"sections": {task["section"]: section}, "events": events}
+        )
 
     handle.__name__ = f"{node}_error_handler"
     return handle

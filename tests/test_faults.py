@@ -167,3 +167,30 @@ async def test_failing_tool_comes_back_to_the_agent_as_unavailable():
     error = llm.requests[1]["messages"][-1]["content"][0]
     assert error["is_error"] and "Data source unavailable" in error["content"]
     assert stats.tool_errors == 1
+
+
+async def test_a_pass_where_every_worker_fails_still_reaches_the_writer(settings):
+    """A failed node's own edge does not run, so the error handler must lead on."""
+    out = await build_graph(
+        Nodes(), settings, Faults(analyst="error", researcher="error", outdoor="error")
+    ).ainvoke(REQUEST)
+    assert {n: s.status for n, s in out["sections"].items()} == {
+        "indoor": "missing",
+        "guidance": "missing",
+        "outdoor": "missing",
+    }
+    assert out["events"][-1].kind == "released"
+
+
+async def test_a_rerun_that_fails_again_is_released_with_its_issue(settings):
+    from riskcrew.state import Verdict
+
+    async def judge(state):
+        return {
+            "verdict": Verdict(approved=False, failed=["outdoor"], feedback={"outdoor": "missing"})
+        }
+
+    out = await build_graph(Nodes(judge=judge), settings, Faults(outdoor="error")).ainvoke(REQUEST)
+    kinds = [f"{e.node}: {e.kind}" for e in out["events"]]
+    assert kinds.count("gate: replan") == 1 and kinds[-1] == "gate: released"
+    assert out["open_issues"] == ["outdoor: missing"]
