@@ -220,13 +220,22 @@ def make_nodes(
             data=data.model_dump(mode="json"),
         )
 
+    async def researcher(task: WorkerTask) -> dict:
+        """Placeholder until the guidance researcher is built (phase 5)."""
+        text = (
+            "Not built yet: the guidance researcher, which will cite UK guidance from "
+            "GuideSearch for each problem, comes in a later phase."
+        )
+        section = Section(name="guidance", status="ok", content=text, source="placeholder")
+        return {"sections": {"guidance": section}}
+
     fallbacks = {"outdoor": outdoor_fallback}
     if analyst_kind != "baseline":
         fallbacks["analyst"] = analyst_fallback
     return Nodes(
         planner=stubs.planner,
         analyst=analyst,
-        researcher=stubs.researcher,
+        researcher=researcher,
         outdoor=outdoor,
         writer=writer,
         judge=stubs.judge,
