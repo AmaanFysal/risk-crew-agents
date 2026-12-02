@@ -1,0 +1,6 @@
+# Fault injection. Set a worker to `error` or `timeout` to make it fail on
+# every attempt. RISKCREW_FAULTS overrides this file, e.g.
+#   RISKCREW_FAULTS="outdoor=error,analyst=timeout"
+analyst: none
+researcher: none
+outdoor: none

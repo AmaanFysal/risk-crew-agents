@@ -80,16 +80,17 @@ Every tool result gets an id (`ev_01`, `ev_02`, ...) and is stored in state.
 class Finding(BaseModel):
     room: str
     param: Literal["co2", "pm25", "pm10", "tvoc", "temp", "rh"]
-    claim: str                    # one sentence, figures allowed only if in evidence
-    evidence: list[str]           # tool result ids the claim rests on
+    claim: str  # one sentence, figures allowed only if in evidence
+    evidence: list[str]  # tool result ids the claim rests on
     cause: Literal["air", "sensor", "unclear"]
     severity: Literal["high", "medium", "low", "info"]
     confidence: Literal["high", "medium", "low"]
 
+
 class AnalystResult(BaseModel):
     findings: list[Finding]
     rooms_checked: list[str]
-    data_gaps: list[str]          # declared, not hidden
+    data_gaps: list[str]  # declared, not hidden
     stopped_reason: Literal["done", "budget", "error"]
 ```
 

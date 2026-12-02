@@ -1,0 +1,80 @@
+"""Graph state and the models that pass between nodes.
+
+Each report section is stored under its own key so the planner can re-run one
+section without touching the others.
+"""
+
+from __future__ import annotations
+
+import operator
+from typing import Annotated, Literal, TypedDict
+
+from pydantic import BaseModel, Field
+
+SectionName = Literal["indoor", "guidance", "outdoor"]
+SECTIONS: tuple[SectionName, ...] = ("indoor", "guidance", "outdoor")
+
+SectionStatus = Literal["ok", "retried", "fallback", "cached", "low_confidence", "missing"]
+
+
+class Section(BaseModel):
+    name: SectionName
+    status: SectionStatus
+    content: str = ""
+    source: str = Field(default="", description="Where the content came from")
+    note: str = Field(default="", description="Why the section is not plain ok, if it is not")
+
+
+class Plan(BaseModel):
+    request: str
+    sections: list[SectionName] = Field(description="Sections the report needs")
+    run: list[SectionName] = Field(description="Sections to (re)build on this pass")
+    feedback: dict[str, str] = Field(
+        default_factory=dict, description="Judge feedback per section, on a re-plan"
+    )
+
+
+class Verdict(BaseModel):
+    approved: bool
+    scores: dict[str, dict[str, int]] = Field(
+        default_factory=dict, description="Section -> criterion -> score 1 to 5"
+    )
+    failed: list[SectionName] = Field(default_factory=list)
+    feedback: dict[str, str] = Field(default_factory=dict)
+
+
+class Report(BaseModel):
+    text: str
+    sections: list[SectionName]
+    flags: list[str] = Field(default_factory=list, description="Declared gaps and fallbacks")
+
+
+class Event(BaseModel):
+    """One line of the run log: what happened at which node."""
+
+    node: str
+    kind: Literal["start", "done", "retry", "failed", "fallback", "replan", "released"]
+    detail: str = ""
+
+
+class WorkerTask(TypedDict):
+    """What the planner sends to one worker."""
+
+    section: SectionName
+    request: str
+    feedback: str
+
+
+def merge_sections(old: dict[str, Section], new: dict[str, Section]) -> dict[str, Section]:
+    return {**old, **new}
+
+
+class State(TypedDict, total=False):
+    request: str
+    plan: Plan
+    sections: Annotated[dict[str, Section], merge_sections]
+    report: Report
+    verdict: Verdict
+    rejections: int
+    open_issues: list[str]
+    events: Annotated[list[Event], operator.add]

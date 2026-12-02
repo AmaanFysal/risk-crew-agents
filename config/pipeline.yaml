@@ -1,0 +1,9 @@
+# Graph behaviour. Times are in seconds.
+workers:
+  timeout: 180          # per attempt; the analyst's own step budget is set separately
+  max_attempts: 3       # first try plus two retries
+  initial_interval: 1.0 # first retry wait, doubled each time (with jitter)
+  max_interval: 30.0
+judge:
+  min_score: 3          # each rubric criterion is scored 1 to 5
+  max_rejections: 2     # the second rejection releases the report with its open issues

@@ -1,0 +1,73 @@
+"""Settings loaded from config/*.yaml."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel
+
+CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+
+FaultMode = Literal["none", "error", "timeout"]
+WORKER_NODES = ("analyst", "researcher", "outdoor")
+
+
+class WorkerSettings(BaseModel):
+    timeout: float
+    max_attempts: int
+    initial_interval: float
+    max_interval: float
+
+
+class JudgeSettings(BaseModel):
+    min_score: int
+    max_rejections: int
+
+
+class PipelineSettings(BaseModel):
+    workers: WorkerSettings
+    judge: JudgeSettings
+
+
+class Faults(BaseModel):
+    analyst: FaultMode = "none"
+    researcher: FaultMode = "none"
+    outdoor: FaultMode = "none"
+
+    def for_node(self, node: str) -> FaultMode:
+        return getattr(self, node, "none")
+
+
+def _read(name: str, config_dir: Path) -> dict:
+    with open(config_dir / name) as f:
+        return yaml.safe_load(f) or {}
+
+
+def load_pipeline(config_dir: Path = CONFIG_DIR) -> PipelineSettings:
+    return PipelineSettings.model_validate(_read("pipeline.yaml", config_dir))
+
+
+def parse_fault_env(value: str) -> dict[str, str]:
+    """Parse "outdoor=error,analyst=timeout" into a dict."""
+    out = {}
+    for part in value.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        node, _, mode = part.partition("=")
+        out[node.strip()] = mode.strip()
+    return out
+
+
+def load_faults(config_dir: Path = CONFIG_DIR, env: str | None = None) -> Faults:
+    """Faults from config/faults.yaml, overridden by RISKCREW_FAULTS."""
+    values = _read("faults.yaml", config_dir)
+    env = os.environ.get("RISKCREW_FAULTS", "") if env is None else env
+    values.update(parse_fault_env(env))
+    unknown = set(values) - set(WORKER_NODES)
+    if unknown:
+        raise ValueError(f"Unknown fault nodes: {sorted(unknown)}")
+    return Faults.model_validate(values)

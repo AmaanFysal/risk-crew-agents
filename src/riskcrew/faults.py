@@ -1,0 +1,33 @@
+"""Fault injection for worker nodes.
+
+A fault fires on every attempt, so the graph's own retry policy runs out and
+the recovery path is what the demo shows.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import functools
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from riskcrew.config import FaultMode
+
+
+class InjectedFault(RuntimeError):
+    """Raised by a worker whose fault mode is `error`."""
+
+
+def inject(node: str, mode: FaultMode, fn: Callable[..., Awaitable[Any]]):
+    """Wrap an async worker so it fails the way `mode` says."""
+    if mode == "none":
+        return fn
+
+    @functools.wraps(fn)
+    async def faulty(*args: Any, **kwargs: Any) -> Any:
+        if mode == "error":
+            raise InjectedFault(f"{node}: injected error")
+        # timeout: hang until the node's timeout cancels the attempt
+        await asyncio.Event().wait()
+
+    return faulty

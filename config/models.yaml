@@ -1,0 +1,6 @@
+# Model and effort per node. Prices and the reasoning are in docs/plan.md.
+planner:    {model: claude-haiku-5-5,  effort: low}
+analyst:    {model: claude-haiku-5-5,  effort: medium}
+researcher: {model: claude-haiku-5-5,  effort: low}
+writer:     {model: claude-haiku-5-5,  effort: low}
+judge:      {model: claude-sonnet-5-5, effort: medium}
