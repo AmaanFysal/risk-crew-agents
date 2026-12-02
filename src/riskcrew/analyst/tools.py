@@ -364,7 +364,7 @@ _FINDING = {
     "type": "object",
     "properties": {
         "room": {"type": "string"},
-        "param": {"type": ["string", "null"], "enum": [*PARAMS, None]},
+        "param": {"anyOf": [{"type": "string", "enum": list(PARAMS)}, {"type": "null"}]},
         "claim": {"type": "string"},
         "evidence": {"type": "array", "items": {"type": "string"}},
         "cause": {"type": "string", "enum": ["air", "sensor", "unclear"]},
@@ -387,8 +387,7 @@ SUBMIT = {
                 "description": "A short direct answer to the request, in plain words",
             },
             "verdict": {
-                "type": ["string", "null"],
-                "enum": ["yes", "no", "unknown", None],
+                "anyOf": [{"type": "string", "enum": ["yes", "no", "unknown"]}, {"type": "null"}],
                 "description": "For a yes-or-no request; otherwise null",
             },
             "findings": {"type": "array", "items": _FINDING},

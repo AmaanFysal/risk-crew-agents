@@ -245,3 +245,15 @@ async def test_outdoor_hourly_for_a_short_window_daily_otherwise(tmp_path):
     assert hour["hourly"][0]["pm25"] == 11.1
     week = await tools.call("outdoor", {"start": None, "end": None})
     assert len(week["daily"]) == 7
+
+
+async def test_answer_figures_are_checked_too():
+    bad = submit([finding(GOOD)], id_="s1")
+    bad.input["answer"] = "CO2 passed 1500 ppm for 999 minutes."
+    llm = ScriptedLLM(
+        turn(tool_use(*EXCEED, "t1")), turn(bad), turn(submit([finding(GOOD)], id_="s2"))
+    )
+    result, stats = await run_agent(llm, make_tools(), "r", load_thresholds())
+    feedback = llm.requests[2]["messages"][-1]["content"][0]["content"]
+    assert "answer: figure 999" in feedback
+    assert stats.resubmits == 1 and result.answer == "Lunch is poorly ventilated."

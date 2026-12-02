@@ -70,3 +70,9 @@ def check_findings(findings: list[Finding], evidence: list[Evidence]) -> dict[in
         if problems:
             out[i] = problems
     return out
+
+
+def check_text(text: str, evidence: list[Evidence]) -> list[str]:
+    """Problems with free text, such as the answer: its figures may come from any evidence."""
+    values = [n for e in evidence for n in _numbers([e.args, e.result])]
+    return [f"figure {f} is not in any evidence" for f in figures(text) if not _matches(f, values)]

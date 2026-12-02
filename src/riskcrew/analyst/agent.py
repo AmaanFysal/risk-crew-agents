@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 from riskcrew.analyst.models import AnalystResult, Finding
 from riskcrew.analyst.tools import SUBMIT, TOOLS, AnalystTools, ToolError
 from riskcrew.clients.errors import UpstreamRejected, UpstreamUnavailable
-from riskcrew.figure_check import check_findings
+from riskcrew.figure_check import check_findings, check_text
 from riskcrew.rules import Thresholds
 
 # Per million tokens: input, output. Haiku 5.5's rate for prompts up to 100K tokens;
@@ -146,9 +146,15 @@ async def run_agent(
                     )
                     continue
                 problems = check_findings(findings, tools.evidence)
+                answer_problems = check_text(call.input["answer"], tools.evidence)
+                if answer_problems:
+                    problems[-1] = answer_problems
                 if problems and stats.resubmits == 0:
                     stats.resubmits += 1
-                    text = "\n".join(f"finding {i}: {'; '.join(p)}" for i, p in problems.items())
+                    text = "\n".join(
+                        f"{'answer' if i == -1 else f'finding {i}'}: {'; '.join(p)}"
+                        for i, p in problems.items()
+                    )
                     results.append(
                         {
                             "type": "tool_result",
@@ -218,15 +224,18 @@ async def run_agent(
         ), stats
 
     findings = [_finding(f) for f in submitted["findings"]]
-    stats.dropped_findings = len(final_problems)
+    stats.dropped_findings = len([i for i in final_problems if i >= 0])
     kept = [f for i, f in enumerate(findings) if i not in final_problems]
+    answer = submitted["answer"]
+    if -1 in final_problems:  # an answer with unbacked figures is not shown
+        answer = "The answer had figures that could not be checked; see the findings below."
     result = AnalystResult(
         findings=kept,
         rooms_checked=sorted(tools.devices),
         data_gaps=submitted["data_gaps"],
         evidence=tools.evidence,
         verdict=submitted["verdict"],
-        answer=submitted["answer"],
+        answer=answer,
         stopped_reason="done" if stopped != "budget" else "budget",
     )
     return result, stats
