@@ -176,7 +176,7 @@ Air Quality and Weather APIs, free tier, no key. The report footer credits CAMS 
 
 - CO2: 800 ppm and 1,500 ppm (HSE, CO2 monitors page, in the GuideSearch corpus)
 - PM2.5: 15 µg/m³ 24-hour mean (WHO 2021)
-- Relative humidity: 40 to 60% band (source to confirm before use)
+- Relative humidity: 40 to 60% band (CIBSE TM40:2020, dwellings; read through summaries)
 
 ## Evaluation
 
@@ -281,5 +281,4 @@ Phases run in the order of the table. Phase 3 comes before the agent so there is
 
 ## Open questions
 
-1. The humidity threshold and its source.
-2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
+1. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.

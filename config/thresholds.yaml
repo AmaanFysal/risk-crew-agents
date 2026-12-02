@@ -4,6 +4,11 @@ co2_ppm:
   poor_ventilation: {value: 1500, source: "HSE, Ventilation: using CO2 monitors"}
 pm25_ugm3:
   daily_mean: {value: 15, source: "WHO global air quality guidelines (2021), 24-hour"}
+# CIBSE TM40:2020 recommends 40-60% in dwellings and air-conditioned buildings and 40-70%
+# elsewhere; care home bedrooms and en-suites are living spaces, so the dwelling band is
+# used. Read through summaries (TM40 itself is paywalled); CIBSE says TM40 is not
+# comprehensive guidance for healthcare buildings. TM40 gives a range, not a duration:
+# the 15-minute minimum in rules.py is RiskCrew's own.
 rh_percent:
-  low: {value: 40, source: "To confirm before use"}
-  high: {value: 60, source: "To confirm before use"}
+  low: {value: 40, source: "CIBSE TM40:2020, dwellings (40-60%)"}
+  high: {value: 60, source: "CIBSE TM40:2020, dwellings (40-60%)"}

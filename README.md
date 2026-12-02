@@ -38,7 +38,7 @@ flowchart LR
 - **The guidance researcher** asks [GuideSearch](https://github.com/AmaanFysal/guide-search-rag) (project 01, cited answers over HSE, UKHSA and CQC guidance) the plan's questions and declares what the guidance does not cover.
 - **The writer** (Claude Haiku) adds a summary and recommended actions citing the guidance; any figure not already in the sections, or a failed call, falls back to the plain report, flagged.
 - **The judge** (Claude Sonnet) scores completeness, accuracy, grounding and honesty against the workers' own record of the run and sends sections scoring below 3 back, at most twice; missing sections and figures are checked in code as well. A failed judge releases the report marked not reviewed.
-- **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes.
+- **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes (CIBSE TM40).
 - **Checkpoints** go to SQLite; a crashed run resumes with `--resume`.
 
 ### Traces
@@ -153,7 +153,7 @@ uv run pytest                                                                  #
 
 - **Indoor:** `data/scenarios/` holds a care home's week (Mon 2 to Sun 8 Nov 2026), one scenario per room, using the rooms and meal times of the [virtual care home](https://github.com/AmaanFysal/virtual-care-home), plus versions with the sensor offline, its modules swapped, outliers, CO2 readings drifting low, and an outage over Thursday's lunch. Synthetic: no real care home data.
 - **Outdoor:** air quality from the Copernicus Atmosphere Monitoring Service (CAMS) via [Open-Meteo](https://open-meteo.com/), and weather from Open-Meteo, for London; CC BY 4.0.
-- **Thresholds:** HSE guidance on CO2 monitors; WHO global air quality guidelines (2021). The humidity threshold's source is still to confirm.
+- **Thresholds:** HSE guidance on CO2 monitors; WHO global air quality guidelines (2021); CIBSE TM40:2020 for humidity (40 to 60% in dwellings, the band used for bedrooms and en-suites; read through summaries, as TM40 is paywalled). The minimum durations (15 minutes, an hour) are RiskCrew's own.
 
 ## Docs
 
