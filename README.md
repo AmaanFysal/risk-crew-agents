@@ -77,7 +77,7 @@ Each fault switched on alone, end to end on the simulator (`riskcrew eval faults
 Checked on their own (`riskcrew eval checks`, `results/checks/`), three times each:
 
 - **Planner**: full report or question, sections and rooms right for all five eval requests, 15 of 15.
-- **Judge**: real reports from the pipeline, as they are and with one planted defect each (a contradicted figure, a section removed, actions stripped of their guidance, invented guidance, a hidden data gap). It approved all 6 clean reports and rejected all 27 defective ones, sending back the right section each time. This took three rounds: the first judge passed uncited actions and could not see a hidden gap, and a later one passed a report with a section cut; the fixes (a citation rule, the workers' record, a completeness check in code) and the earlier runs are in [docs/decisions.md](docs/decisions.md).
+- **Judge**: real reports from the pipeline, as they are and with one planted defect each (a contradicted figure, a section removed, actions stripped of their guidance, invented guidance, a hidden data gap). It approved all 6 clean reports and rejected all 27 defective ones, sending back the right section each time. This took four rounds: the first judge passed uncited actions and could not see a hidden gap, and a later one passed reports with a section cut; the fixes (a citation rule, the workers' record, a completeness check in code) and the earlier rounds are in [docs/decisions.md](docs/decisions.md).
 
 ### Analysts
 
