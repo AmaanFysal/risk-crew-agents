@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import operator
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -43,6 +43,13 @@ class Plan(BaseModel):
     feedback: dict[str, str] = Field(
         default_factory=dict, description="Judge feedback per section, on a re-plan"
     )
+    kind: Literal["full_report", "question"] = "full_report"
+    rooms: list[str] = Field(default_factory=list, description="Rooms in focus; empty for all")
+    params: list[str] = Field(
+        default_factory=list, description="Parameters in focus; empty for all"
+    )
+    guidance_questions: list[str] = Field(default_factory=list)
+    cost_usd: float = 0.0
 
 
 class Verdict(BaseModel):
@@ -52,12 +59,14 @@ class Verdict(BaseModel):
     )
     failed: list[SectionName] = Field(default_factory=list)
     feedback: dict[str, str] = Field(default_factory=dict)
+    cost_usd: float = 0.0
 
 
 class Report(BaseModel):
     text: str
     sections: list[SectionName]
     flags: list[str] = Field(default_factory=list, description="Declared gaps and fallbacks")
+    cost_usd: float = 0.0
 
 
 class Event(BaseModel):
@@ -76,6 +85,8 @@ class WorkerTask(TypedDict):
     begin: datetime
     end: datetime
     feedback: str
+    kind: NotRequired[str]
+    guidance_questions: NotRequired[list[str]]
 
 
 def merge_sections(old: dict[str, Section], new: dict[str, Section]) -> dict[str, Section]:

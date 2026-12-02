@@ -14,14 +14,18 @@ from riskcrew import stubs
 from riskcrew.analyst.agent import run_agent
 from riskcrew.analyst.baseline import run_baseline
 from riskcrew.analyst.models import AnalystResult
-from riskcrew.analyst.router import route_request
 from riskcrew.analyst.tools import AnalystTools
+from riskcrew.clients.guidesearch import GuideSearchClient
 from riskcrew.clients.kaiterra import KaiterraClient, simulator_devices
 from riskcrew.clients.open_meteo import ATTRIBUTION, OpenMeteoClient, OutdoorData
-from riskcrew.config import Faults, Sources, load_models, load_sources
+from riskcrew.config import Faults, Sources, load_models, load_pipeline, load_sources
 from riskcrew.figure_check import check_findings
 from riskcrew.graph import Nodes
+from riskcrew.judge import make_judge
 from riskcrew.llm import claude
+from riskcrew.planner import DEFAULT_QUESTIONS, make_planner
+from riskcrew.report_writer import make_writer
+from riskcrew.researcher import research
 from riskcrew.rules import Thresholds, known_figures, load_thresholds
 from riskcrew.state import Section, WorkerTask
 from riskcrew.writer import writer
@@ -147,12 +151,10 @@ def make_nodes(
         return result
 
     async def analyst(task: WorkerTask) -> dict:
-        route = None
-        if analyst_kind == "hybrid":
-            async with claude() as llm:
-                route, route_cost = await route_request(llm, task["request"], setting.model)
-        use_agent = analyst_kind == "agent" or (route is not None and route.kind == "question")
-        extra = {"route": route.model_dump() | {"cost_usd": route_cost}} if route else {}
+        # The planner decides full report or question; hybrid sends questions to the agent.
+        kind = task.get("kind", "full_report")
+        use_agent = analyst_kind == "agent" or (analyst_kind == "hybrid" and kind == "question")
+        extra = {}
         if not use_agent:
             result = await fixed(task)
             return {
@@ -170,8 +172,11 @@ def make_nodes(
                 tools.failing_tools.add("device_status")
             async with claude() as raw:
                 llm = BadOutputLLM(raw) if faults.analyst == "bad_output" else raw
+                request = task["request"]
+                if task["feedback"]:
+                    request += f"\n\nA reviewer sent your last answer back: {task['feedback']}"
                 result, stats = await run_agent(
-                    llm, tools, task["request"], thresholds, setting.model, setting.effort
+                    llm, tools, request, thresholds, setting.model, setting.effort
                 )
         finally:
             await client.aclose()
@@ -220,23 +225,41 @@ def make_nodes(
         )
 
     async def researcher(task: WorkerTask) -> dict:
-        """Placeholder until the guidance researcher is built (phase 5)."""
-        text = (
-            "Not built yet: the guidance researcher, which will cite UK guidance from "
-            "GuideSearch for each problem, comes in a later phase."
-        )
-        section = Section(name="guidance", status="ok", content=text, source="placeholder")
+        questions = task.get("guidance_questions") or DEFAULT_QUESTIONS
+        client = GuideSearchClient(sources.guidesearch.base_url)
+        try:
+            section = await research(client, questions)
+        finally:
+            await client.aclose()
         return {"sections": {"guidance": section}}
+
+    async def room_names() -> list[str]:
+        return [d.name.split(" (")[0] for d in await simulator_devices(kaiterra_url)]
 
     fallbacks = {"outdoor": outdoor_fallback}
     if analyst_kind != "baseline":
         fallbacks["analyst"] = analyst_fallback
+    uses_claude = analyst_kind != "baseline"
+    models = load_models()
+    pipeline = load_pipeline()
     return Nodes(
-        planner=stubs.planner,
+        planner=make_planner(claude, models["planner"].model, room_names)
+        if uses_claude
+        else stubs.planner,
         analyst=analyst,
         researcher=researcher,
         outdoor=outdoor,
-        writer=writer,
-        judge=stubs.judge,
+        writer=(
+            make_writer(claude, models["writer"].model, models["writer"].effort, known)
+            if uses_claude
+            else writer
+        ),
+        judge=(
+            make_judge(
+                claude, models["judge"].model, models["judge"].effort, pipeline.judge.min_score
+            )
+            if uses_claude
+            else stubs.judge
+        ),
         fallbacks=fallbacks,
     )

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from riskcrew.analyst.models import AnalystResult
 from riskcrew.config import Faults, load_pipeline, load_sources
+from riskcrew.demo import run_cost
 from riskcrew.evaluation.keys import load_key
 from riskcrew.evaluation.run import CASES, RESULTS, load_case, load_requests, simulator
 from riskcrew.evaluation.score import score_request
@@ -66,7 +67,7 @@ async def _run_one(name, faults, request, case, timeouts, base_url, checkpoint):
     result = AnalystResult.model_validate(indoor.data) if indoor.data else None
     keys = [load_key(n) for n in case["scenarios"]]
     score = score_request(result, keys, request, case["id"]) if result else None
-    cost = sum((indoor.data.get(k) or {}).get("cost_usd") or 0 for k in ("stats", "route"))
+    cost = run_cost(state)
     return {
         "run": name,
         "faults": faults,

@@ -22,6 +22,7 @@ import yaml
 
 from riskcrew.analyst.models import AnalystResult
 from riskcrew.config import Faults, load_sources
+from riskcrew.demo import run_cost
 from riskcrew.evaluation.keys import ROOT, SCENARIOS, load_key
 from riskcrew.evaluation.score import Request, Score, score, score_request
 from riskcrew.graph import build_graph
@@ -112,16 +113,14 @@ async def run_case(
             rs = score_request(result, keys, req, case["id"])
             data = state["sections"]["indoor"].data
             stats = dict(data.get("stats", {}))
-            route = data.get("route")
-            if route:  # the routing call's cost counts too
-                stats["cost_usd"] = (stats.get("cost_usd") or 0) + route["cost_usd"]
+            stats["cost_usd"] = run_cost(state)
             request_rows.append(
                 rs.model_dump(mode="json")
                 | {"recall": rs.recall, "precision": rs.precision, "seconds": seconds}
                 | {"status": state["sections"]["indoor"].status, "stopped": result.stopped_reason}
                 | {k: stats.get(k) for k in ("cost_usd", "tool_calls", "turns", "resubmits")}
                 | {"answer": result.answer, "findings_text": [f.claim for f in result.findings]}
-                | {"route": route["kind"] if route else None}
+                | {"route": state["plan"].kind}
             )
             if req.id == "full-report":
                 s = score(result, keys)

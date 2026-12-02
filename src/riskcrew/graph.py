@@ -61,6 +61,8 @@ def dispatch(state: State) -> list[Send] | str:
                 begin=plan.begin,
                 end=plan.end,
                 feedback=plan.feedback.get(name, ""),
+                kind=plan.kind,
+                guidance_questions=plan.guidance_questions,
             ),
         )
         for name in plan.run

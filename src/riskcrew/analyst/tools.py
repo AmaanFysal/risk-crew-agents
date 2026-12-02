@@ -256,7 +256,7 @@ class AnalystTools:
             "rain_mm": data.weather["precipitation"],
             "wind_kmh": data.weather["wind_speed_10m"],
         }
-        if len(idx) <= 24:
+        if len(idx) <= 48:
             hours = [
                 {"t": _iso(data.times[i]), **{k: v[i] for k, v in fields.items()}} for i in idx
             ]
@@ -364,7 +364,7 @@ TOOLS = [
     _tool(
         "outdoor",
         "Outdoor PM2.5, CO2, temperature, humidity, rain and wind: hourly for windows "
-        "up to 24 hours, else daily.",
+        "up to 48 hours, else daily.",
         {"start": _TIME, "end": _TIME},
         ["start", "end"],
     ),

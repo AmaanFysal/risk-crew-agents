@@ -32,6 +32,22 @@ def trace_config(thread_id: str, request: str, analyst: str, faults: Faults) -> 
     }
 
 
+def run_cost(state: dict) -> float:
+    """What the run spent on Claude, across the nodes (US dollars). For a run the judge
+    sent back, the judge's earlier passes are not included."""
+    sections = state.get("sections", {})
+    indoor = sections.get("indoor")
+    guidance = sections.get("guidance")
+    parts = [
+        state["plan"].cost_usd if state.get("plan") else 0,
+        ((indoor.data.get("stats") or {}).get("cost_usd") or 0) if indoor else 0,
+        (guidance.data.get("cost_usd") or 0) if guidance else 0,
+        state["report"].cost_usd if state.get("report") else 0,
+        state["verdict"].cost_usd if state.get("verdict") else 0,
+    ]
+    return round(sum(parts), 5)
+
+
 class SectionOutcome(BaseModel):
     name: str
     status: str
@@ -63,9 +79,7 @@ def outcome(
     crashed: bool,
 ) -> RunOutcome:
     sections = state.get("sections", {})
-    indoor = sections.get("indoor")
-    data = indoor.data if indoor else {}
-    cost = sum((data.get(k) or {}).get("cost_usd") or 0 for k in ("stats", "route"))
+    cost = run_cost(state)
     return RunOutcome(
         thread_id=thread_id,
         request=request,
