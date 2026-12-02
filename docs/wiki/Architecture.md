@@ -5,34 +5,25 @@
 ## Overview
 
 ```mermaid
-flowchart TB
-    subgraph Data["Data sources"]
-        SIM[virtual Kaiterra sensor<br/>vks serve] --> KAI[clients/kaiterra.py]
-        OM[Open-Meteo] --> OMC[clients/open_meteo.py<br/>+ cache]
-        GS[GuideSearch /ask] --> GSC[clients/guidesearch.py]
-    end
-
-    subgraph Graph["graph.py"]
-        P[planner.py] --> A[analyst<br/>analyst/baseline.py or analyst/agent.py]
-        P --> G[researcher.py]
-        P --> O[outdoor]
-        A --> W[report_writer.py]
-        G --> W
-        O --> W
-        W --> J[judge.py]
-        J --> GATE{gate}
-        GATE -- rejected --> P
-    end
-
-    KAI --> A
-    OMC --> O
-    OMC --> A
-    GSC --> G
-    GATE -- released --> R[Report with flags]
-    R --> CLI[cli.py]
-    R --> UI[app/streamlit_app.py]
-    R --> API[api.py]
+flowchart LR
+    SIM[(virtual Kaiterra sensor)] --> A
+    OM[(Open-Meteo)] --> O
+    OM --> A
+    GS[(GuideSearch)] --> G
+    P[planner.py] --> A["analyst<br/>baseline.py or agent.py"]
+    P --> G[researcher.py]
+    P --> O[outdoor]
+    A --> W[report_writer.py]
+    G --> W
+    O --> W
+    W --> J[judge.py]
+    J --> Q{gate}
+    Q -- "rejected" --> P
+    Q -- "released" --> R[report with flags]
+    R --> I["cli.py, app/streamlit_app.py, api.py"]
 ```
+
+The data sources reach the nodes through `clients/kaiterra.py`, `clients/open_meteo.py` (which keeps the outdoor cache) and `clients/guidesearch.py`.
 
 `nodes.py` builds the real nodes around the clients. `stubs.py` holds stand-ins with fixed output and no network calls, which the graph tests and `riskcrew run --stub` use.
 
