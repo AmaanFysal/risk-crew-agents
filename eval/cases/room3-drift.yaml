@@ -1,0 +1,3 @@
+# A fifth room whose CO2 readings drift low: the problem is real but partly hidden.
+id: room3-drift
+scenarios: [care-week-lounge, care-week-room1, care-week-room2, care-week-ensuite1, care-week-room3-drift]

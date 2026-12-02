@@ -1,0 +1,3 @@
+# The Lounge's sensor offline over Thursday's lunch.
+id: lounge-offline-lunch
+scenarios: [care-week-lounge-offline-lunch, care-week-room1, care-week-room2, care-week-ensuite1]

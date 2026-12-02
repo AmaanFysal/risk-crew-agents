@@ -1,0 +1,120 @@
+{
+  "id": "care-week-room3-drift",
+  "description": "A week in Room 3 with a resident who stays in the room with the door shut: CO2 stays between about 1,300 and 1,800 ppm. The sensor's automatic baseline correction assumes the room reaches outdoor air now and then, so it pulls the readings down by up to 50 ppm a day (its 8-day period shortened to 24 hours so it shows within a week).",
+  "start": "2026-11-02T00:00:00Z",
+  "durationMinutes": 10080,
+  "room": {
+    "id": "Room3",
+    "floorAreaM2": 19,
+    "ceilingHeightM": 2.4,
+    "baseAch": 0.25
+  },
+  "initial": {
+    "doorOpen": false
+  },
+  "daily": [
+    {
+      "at": "02:00",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 1
+    },
+    {
+      "at": "02:00",
+      "type": "door",
+      "open": true
+    },
+    {
+      "at": "02:05",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 0
+    },
+    {
+      "at": "02:05",
+      "type": "door",
+      "open": false
+    },
+    {
+      "at": "07:00",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "seated",
+      "count": 1
+    },
+    {
+      "at": "07:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "07:50",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "08:00",
+      "type": "door",
+      "open": false
+    },
+    {
+      "at": "21:00",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "21:20",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "21:30",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "sleeping",
+      "count": 1
+    },
+    {
+      "at": "21:30",
+      "type": "door",
+      "open": false
+    }
+  ],
+  "jitter": true,
+  "timeline": [
+    {
+      "atMinutes": 0,
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "sleeping",
+      "count": 1
+    }
+  ],
+  "device": {
+    "conditions": {
+      "abc": {
+        "enabled": true,
+        "periodHours": 24
+      }
+    }
+  }
+}

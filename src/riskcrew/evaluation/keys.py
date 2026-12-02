@@ -27,7 +27,7 @@ BUFFER = timedelta(minutes=60)  # the Sensedge Mini keeps an hour of readings wh
 
 
 class SensorFault(BaseModel):
-    kind: Literal["offline", "power", "module-swap", "outliers"]
+    kind: Literal["offline", "power", "module-swap", "outliers", "baseline-drift"]
     start: datetime | None = None
     end: datetime | None = None
     lost: tuple[datetime, datetime] | None = None  # readings that never arrive
@@ -92,8 +92,11 @@ def sensor_faults(scenario: dict) -> list[SensorFault]:
     for e in events:
         if e["kind"] == "replace-module":
             faults.append(SensorFault(kind="module-swap", start=at(e)))
-    if device.get("conditions", {}).get("outliers", {}).get("enabled"):
+    conditions = device.get("conditions", {})
+    if conditions.get("outliers", {}).get("enabled"):
         faults.append(SensorFault(kind="outliers"))
+    if conditions.get("abc", {}).get("enabled"):
+        faults.append(SensorFault(kind="baseline-drift"))
     return faults
 
 

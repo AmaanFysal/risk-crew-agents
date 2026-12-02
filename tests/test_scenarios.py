@@ -23,7 +23,10 @@ FAULTS = {
     "care-week-room2-offline": "care-week-room2",
     "care-week-lounge-module-swap": "care-week-lounge",
     "care-week-room1-outliers": "care-week-room1",
+    "care-week-lounge-offline-lunch": "care-week-lounge",
 }
+# A room of its own whose sensor misleads: CO2 baseline correction pulls readings low.
+DRIFT = "care-week-room3-drift"
 WEEK_START = datetime(2026, 11, 2, tzinfo=UTC)
 
 
@@ -31,11 +34,11 @@ def load(name: str) -> dict:
     return json.loads((SCENARIOS / f"{name}.json").read_text())
 
 
-def test_the_seven_scenarios_are_present():
-    assert sorted(p.stem for p in SCENARIOS.glob("*.json")) == sorted([*HEALTHY, *FAULTS])
+def test_the_scenarios_are_present():
+    assert sorted(p.stem for p in SCENARIOS.glob("*.json")) == sorted([*HEALTHY, *FAULTS, DRIFT])
 
 
-@pytest.mark.parametrize("name", [*HEALTHY, *FAULTS])
+@pytest.mark.parametrize("name", [*HEALTHY, *FAULTS, DRIFT])
 def test_each_scenario_covers_the_week(name):
     s = load(name)
     assert s["id"] == name
@@ -193,3 +196,37 @@ def test_outliers_leave_the_envelope(readings):
         if "outlier" in r["flags"] and abs(r["value"] - r["reference"]) > r["envelope"]
     ]
     assert len(out) >= 5
+
+
+@needs_simulator
+def test_lounge_offline_over_thursday_lunch(readings):
+    co2 = {
+        datetime.fromisoformat(r["ts"].replace("Z", "+00:00"))
+        for r in readings["care-week-lounge-offline-lunch"]
+        if r["param"] == "co2"
+    }
+    lunch = [WEEK_START + timedelta(days=3, hours=11, minutes=50 + m) for m in range(150)]
+    assert not any(t in co2 for t in lunch)
+
+
+@needs_simulator
+def test_drift_hides_part_of_a_real_problem(tmp_path):
+    path = tmp_path / "drift.jsonl"
+    vks(
+        "convert",
+        "--scenario",
+        str(SCENARIOS / f"{DRIFT}.json"),
+        "--format",
+        "readings",
+        "--out",
+        str(path),
+    )
+    co2 = [json.loads(line) for line in path.read_text().splitlines()]
+    co2 = [r for r in co2 if r["param"] == "co2"]
+    sunday = [r for r in co2 if r["ts"].startswith("2026-11-08")]
+    assert min(r["truth"] for r in co2 if r["ts"] > "2026-11-03") > 1000  # never airs out
+    assert (
+        sum(r["value"] for r in sunday) / len(sunday)
+        < sum(r["truth"] for r in sunday) / len(sunday) - 150
+    )
+    assert sum(r["truth"] > 1500 for r in co2) > 2 * sum(r["value"] > 1500 for r in co2)
