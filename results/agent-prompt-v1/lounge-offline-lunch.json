@@ -1,0 +1,170 @@
+{
+  "case": "lounge-offline-lunch",
+  "scenarios": [
+    "care-week-lounge-offline-lunch",
+    "care-week-room1",
+    "care-week-room2",
+    "care-week-ensuite1"
+  ],
+  "seconds": 56.8,
+  "indoor_status": "ok",
+  "score": {
+    "issues": 5,
+    "found": [
+      [
+        "Room1",
+        "co2",
+        "medium"
+      ]
+    ],
+    "missed": [
+      [
+        "Ensuite1",
+        "rh",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "high"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "pm25",
+        "medium"
+      ]
+    ],
+    "false_alarms": [],
+    "day_recall": {
+      "Room1/co2/medium": 1.0
+    },
+    "gaps_expected": [
+      "Lounge"
+    ],
+    "gaps_declared": [
+      "Lounge"
+    ],
+    "sensor_findings": [],
+    "recall": 0.2
+  },
+  "findings": [
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "Room1 CO2 stayed above 800 ppm overnight every night, in episodes of 557 to 567 minutes (about 22:30 to 08:00 UTC), peaking at 1324 ppm. It never reached 1500 ppm, so this is medium severity. The room is never aired overnight, and the sensor's automatic baseline correction may pull its readings down, so the true level may be higher.",
+      "evidence": [
+        "ev_09",
+        "ev_06",
+        "ev_02"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "claim": "Ensuite1 humidity went above 60% for 15 minutes or more every day, between about 07:19 and 07:43 UTC, reaching 98.75% on 3 Nov. The daily pattern suggests a morning shower, but a sensor fault cannot be ruled out, so the cause is unclear.",
+      "evidence": [
+        "ev_12",
+        "ev_04"
+      ],
+      "cause": "unclear",
+      "severity": "medium",
+      "confidence": "medium",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "co2",
+      "claim": "On 7 Nov, Ensuite1 CO2 rose from 421 ppm at 07:15 UTC to 1883 ppm at 07:31 UTC, then fell back to 437 ppm by 08:05. It was above 1500 ppm for only a short time, below the 15-minute threshold. The rise came at the same time as the humidity spike, so it may be a sensor response rather than occupancy.",
+      "evidence": [
+        "ev_19",
+        "ev_20",
+        "ev_07"
+      ],
+      "cause": "unclear",
+      "severity": "info",
+      "confidence": "low",
+      "days": [
+        "2026-11-07"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "pm25",
+      "claim": "Lounge PM2.5 daily means stayed between 4.2 and 5.9 \u00b5g/m\u00b3, well under the 15 \u00b5g/m\u00b3 daily guideline. The highest minute reading was 39 \u00b5g/m\u00b3 on 8 Nov. Outdoor PM2.5 daily means were 30.7 to 34.4 \u00b5g/m\u00b3 over 6 to 8 Nov, so the indoor peaks probably came in from outdoors.",
+      "evidence": [
+        "ev_16",
+        "ev_17",
+        "ev_03"
+      ],
+      "cause": "air",
+      "severity": "info",
+      "confidence": "medium",
+      "days": [
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room2",
+      "param": "co2",
+      "claim": "Room2 had no problems this week. CO2 never stayed above 800 ppm for an hour, and the peak was 701 ppm. Humidity never stayed above 60% for 15 minutes, and PM2.5 was low.",
+      "evidence": [
+        "ev_10",
+        "ev_02",
+        "ev_15",
+        "ev_03"
+      ],
+      "cause": "air",
+      "severity": "info",
+      "confidence": "high",
+      "days": []
+    }
+  ],
+  "data_gaps": [
+    "Lounge is missing 3.5 hours on Thu 5 Nov (11:00 to 14:29 UTC). This covers lunchtime, so whether the lunchtime CO2 peak happened that day is unknown. Lounge coverage overall is 97.9%.",
+    "Device status was checked only for the Lounge (last reconnect 5 Nov 15:30 UTC; both modules around 99% lifetime). Room1, Room2 and Ensuite1 were not checked for restarts or gaps.",
+    "Room1 CO2 never drops below 400 ppm and the room is never aired overnight. The sensor's automatic baseline correction could be pulling readings down, so the true overnight CO2 may be higher. This was not tested.",
+    "The cause of the Ensuite1 morning humidity and CO2 rise is not confirmed. The data cannot separate a shower from a sensor fault.",
+    "The tool-call budget ran out before the daily profiles and other checks could be run."
+  ],
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\nThe main risk is the Lounge (dining room) at lunchtime. CO2 went above 1500 ppm for 15+ minutes on six days, peaking at 1856 ppm: a high-severity problem under the HSE guidance. Room1 has a medium problem: CO2 stays above 800 ppm overnight for about 9 hours a night (roughly 22:30 to 08:00 UTC), peaking at 1324 ppm, but never reaches 1500. Lounge evenings also run above 800 ppm for about an hour on several days. Ensuite1 has a daily humidity spike to about 98% with an unexplained CO2 rise on 7 Nov. Room2 is fine. PM2.5 stayed below the 15 \u00b5g/m\u00b3 daily guideline in every room; Lounge peaks at the weekend followed high outdoor PM2.5. Recommended actions: ventilate the Lounge before, during and after lunch (open windows, run extraction, or stagger service and seating); ventilate Room1 overnight and review its night-time airing; check the Ensuite1 sensor and whether the morning spike is a shower or a fault; and find out what happened to the Lounge on Thu 5 Nov, when data is missing over lunchtime.\n\n### Ensuite1\n- [sensor] Ensuite1 humidity went above 60% for 15 minutes or more every day, between about 07:19 and 07:43 UTC, reaching 98.75% on 3 Nov. The daily pattern suggests a morning shower, but a sensor fault cannot be ruled out, so the cause is unclear.\n- [sensor] On 7 Nov, Ensuite1 CO2 rose from 421 ppm at 07:15 UTC to 1883 ppm at 07:31 UTC, then fell back to 437 ppm by 08:05. It was above 1500 ppm for only a short time, below the 15-minute threshold. The rise came at the same time as the humidity spike, so it may be a sensor response rather than occupancy.\n\n### Lounge\n- [info] Lounge PM2.5 daily means stayed between 4.2 and 5.9 \u00b5g/m\u00b3, well under the 15 \u00b5g/m\u00b3 daily guideline. The highest minute reading was 39 \u00b5g/m\u00b3 on 8 Nov. Outdoor PM2.5 daily means were 30.7 to 34.4 \u00b5g/m\u00b3 over 6 to 8 Nov, so the indoor peaks probably came in from outdoors.\n\n### Room1\n- [medium] Room1 CO2 stayed above 800 ppm overnight every night, in episodes of 557 to 567 minutes (about 22:30 to 08:00 UTC), peaking at 1324 ppm. It never reached 1500 ppm, so this is medium severity. The room is never aired overnight, and the sensor's automatic baseline correction may pull its readings down, so the true level may be higher.\n\n### Room2\n- [info] Room2 had no problems this week. CO2 never stayed above 800 ppm for an hour, and the peak was 701 ppm. Humidity never stayed above 60% for 15 minutes, and PM2.5 was low.\n\nData gaps: Lounge is missing 3.5 hours on Thu 5 Nov (11:00 to 14:29 UTC). This covers lunchtime, so whether the lunchtime CO2 peak happened that day is unknown. Lounge coverage overall is 97.9%. Device status was checked only for the Lounge (last reconnect 5 Nov 15:30 UTC; both modules around 99% lifetime). Room1, Room2 and Ensuite1 were not checked for restarts or gaps. Room1 CO2 never drops below 400 ppm and the room is never aired overnight. The sensor's automatic baseline correction could be pulling readings down, so the true overnight CO2 may be higher. This was not tested. The cause of the Ensuite1 morning humidity and CO2 rise is not confirmed. The data cannot separate a shower from a sensor fault. The tool-call budget ran out before the daily profiles and other checks could be run.\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "model": "claude-haiku-5-5",
+    "turns": 5,
+    "tool_calls": 20,
+    "tool_errors": 0,
+    "input_tokens": 12,
+    "output_tokens": 13326,
+    "cache_write_tokens": 25879,
+    "cache_read_tokens": 44320,
+    "resubmits": 1,
+    "dropped_findings": 3,
+    "cost_usd": 0.01034
+  }
+}

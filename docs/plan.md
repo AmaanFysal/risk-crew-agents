@@ -272,7 +272,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | 2 | Clients | Done 2026-12-02: Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Done 2026-12-02: fixed analyst, simple writer, figure check, answer keys and `riskcrew eval run` scoring issue recall, false alarms, day recall and declared gaps. First end-to-end report. The baseline scores 5 of 5 with no false alarms on every case (see decisions.md) |
 | 4a | Harder eval set | Done 2026-12-02: the drift and lunchtime-outage scenarios with answer keys, `eval/requests.yaml` with expected answers, code scoring of recall, precision and verdicts; the fixed analyst scored on every case and request |
-| 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run on every case and request (code-scored parts) and results committed |
+| 4 | Agent analyst | Done 2026-12-02: Haiku 5.5 with nine tools, a code-controlled loop (budget, figure check with one resubmit), eval run on every case and request. Better than the fixed analyst on every scoped request, worse on the full report (budget runs out); see decisions.md |
 | 6 | Faults | Every fault in the table injectable from config and recovering as described, including the outdoor fallback to cached data. Crash and resume test. Eval 2 run |
 | 7 | Interface and write-up | FastAPI, Streamlit side by side (a normal run and a fault run), LangSmith traces with screenshots, README with the graph, results tables and fault instructions |
 | 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run; the judge-scored parts of eval 1 added; README updated |
@@ -284,3 +284,4 @@ Phases run in the order of the table. Phase 3 comes before the agent so there is
 1. The humidity threshold and its source.
 2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
 3. LangSmith account and project name for traces.
+4. The full weekly report: a larger tool budget for the agent, or the fixed analyst for the full report and the agent for questions (phase 4 result).

@@ -2,24 +2,22 @@
 
 A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home. A planner, a data analyst agent, a guidance researcher and an outdoor data fetcher work in parallel; a writer drafts the report and a judge checks it. Any worker can be made to fail, and the report still comes out with the gap declared.
 
-Status: phases 0 to 4a done; the agent analyst is next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs, and there are no LLM calls yet. The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+Status: phases 0 to 4 done; the fault demo (cached outdoor data) is next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst agent` uses the Claude agent analyst (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
 
 ## Results so far
 
-The fixed (rule-based) analyst, `riskcrew eval run`, full tables in `results/baseline/`.
+The fixed (rule-based) analyst against the agent analyst (Claude Haiku 5.5 with tools), scored in code against answer keys from the simulator's true air (`riskcrew eval run`, full tables in `results/`). One run each.
 
-Full weekly report, against the answer keys:
+| Request | Fixed analyst | Agent analyst |
+|---|---|---|
+| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) |
+| Lounge at lunchtime, 2 cases | recall 1.00, precision 0.40 to 0.67 | recall 1.00, precision 1.00 |
+| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift; precision 0.00 to 0.33 | finds 5 of 5; precision 0.50 to 1.00 |
+| Open the windows now? | no answer | right ("yes") |
+| Bedrooms overnight | recall 1.00, precision 0.20 | recall 1.00, precision 0.50 |
+| Cost and time | free, about 1 s | $0.002 to $0.012 per answer, about 1 minute for a full report |
 
-| Case | Issues found | False alarms | Day recall | Gap declared |
-|---|---|---|---|---|
-| clean | 5 of 5 | 0 | 1.00 | n/a |
-| Room 2 offline 20 h | 5 of 5 | 0 | 1.00 | yes |
-| Lounge module swap | 5 of 5 | 0 | 0.93 | n/a |
-| Room 1 outliers | 5 of 5 | 0 | 1.00 | n/a |
-| Room 3 CO2 drifting low | 7 of 7 | 0 | 0.98 | n/a |
-| Lounge offline over Thursday lunch | 4 of 5 | 0 | 0.93 | yes |
-
-The answer keys apply the same rules to the true air, so detection is close to perfect. The fixed analyst's weakness is everything else: it gives the whole report whatever the question (precision 0.17 to 0.67 on scoped requests), no yes/no answer to "should I open the windows", and it misses the outlier and drift sensor problems. The agent analyst (next) is judged on those. See [docs/decisions.md](docs/decisions.md).
+The agent is worth it for questions, not (yet) for the full report. The whole agent eval costs about $0.10. See [docs/decisions.md](docs/decisions.md) for how these numbers were reached, including a checker bug that first made the agent look worse than it was.
 
 ## Quick start
 

@@ -1,0 +1,196 @@
+{
+  "case": "room2-offline",
+  "scenarios": [
+    "care-week-lounge",
+    "care-week-room1",
+    "care-week-room2-offline",
+    "care-week-ensuite1"
+  ],
+  "seconds": 54.9,
+  "indoor_status": "ok",
+  "score": {
+    "issues": 5,
+    "found": [
+      [
+        "Lounge",
+        "co2",
+        "high"
+      ],
+      [
+        "Room1",
+        "co2",
+        "medium"
+      ]
+    ],
+    "missed": [
+      [
+        "Ensuite1",
+        "rh",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "pm25",
+        "medium"
+      ]
+    ],
+    "false_alarms": [],
+    "day_recall": {
+      "Lounge/co2/high": 1.0,
+      "Room1/co2/medium": 1.0
+    },
+    "gaps_expected": [
+      "Room2"
+    ],
+    "gaps_declared": [
+      "Room2"
+    ],
+    "sensor_findings": [
+      "Room2"
+    ],
+    "recall": 0.4
+  },
+  "findings": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "Lounge CO2 was above 1500 ppm for 15 minutes or more on all 7 days, in 7 episodes totalling 286 minutes, peak 1942 ppm on 2026-11-05. Every episode falls at lunchtime, so this is a high-severity air problem linked to meal service and poor ventilation.",
+      "evidence": [
+        "ev_05",
+        "ev_06"
+      ],
+      "cause": "air",
+      "severity": "high",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "Room1 CO2 was above 800 ppm for an hour or more on every night, in 8 episodes totalling 3739 minutes. The episodes run from late evening to about 08:00 and peak at 1324 ppm, never reaching 1500 ppm. This is a medium air problem from poor overnight ventilation.",
+      "evidence": [
+        "ev_08",
+        "ev_07"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "claim": "Ensuite1 relative humidity exceeded 60% for 15 minutes or more on every morning, in 7 episodes of 21 to 24 minutes each, starting around 07:20, peaking at 98.75% on 2026-11-03. The timing is the same every day, so this is probably a shower or sensor effect rather than a random event. Cause is unclear.",
+      "evidence": [
+        "ev_18",
+        "ev_04"
+      ],
+      "cause": "unclear",
+      "severity": "medium",
+      "confidence": "medium",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room2",
+      "param": null,
+      "claim": "Room2 sensor data gap from 2026-11-05 06:00 to 2026-11-06 00:59 (19 hours). The sensor reconnected at 2026-11-06 02:00. Room2 coverage is 88.7% (8940 of 10080 readings). Air quality during the gap is unknown.",
+      "evidence": [
+        "ev_13",
+        "ev_02"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "high",
+      "days": [
+        "2026-11-05",
+        "2026-11-06"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "co2",
+      "claim": "Ensuite1 CO2 rose sharply on the morning of 2026-11-07, from about 445 ppm at 07:16 to a peak of 1883 ppm at 07:31, then fell back to about 430 ppm by 08:10. The rise was brief and stayed below the 15-minute threshold, so it is context rather than an exceedance finding.",
+      "evidence": [
+        "ev_15",
+        "ev_02"
+      ],
+      "cause": "air",
+      "severity": "info",
+      "confidence": "medium",
+      "days": [
+        "2026-11-07"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "co2",
+      "claim": "Ensuite1 and Room1 CO2 minimum readings were 400 ppm, at the NDIR baseline floor. If these rooms rarely air out, automatic baseline correction can pull readings low over time, so the CO2 figures for these rooms may under-report. The drift could not be checked with the tools available.",
+      "evidence": [
+        "ev_02"
+      ],
+      "cause": "unclear",
+      "severity": "info",
+      "confidence": "low",
+      "days": [
+        "2026-11-02"
+      ]
+    }
+  ],
+  "data_gaps": [
+    "Outdoor air and weather data were unavailable (Open-Meteo 503), so outdoor influence on indoor levels could not be assessed.",
+    "Room2 has no data from 2026-11-05 06:00 to 2026-11-06 00:59 (19 hours).",
+    "The tool budget ran out before the Ensuite1 humidity spike and the Lounge PM2.5 event could be checked against a detailed window, and before CO2 baseline drift could be tested.",
+    "The Lounge PM2.5 source on 2026-11-05 is unidentified; no meal or activity log was available.",
+    "Ensuite1 CO2 was not checked for 1500 ppm exceedances; the 1883 ppm peak comes from the 1-minute window only."
+  ],
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\nOverall risk this week is HIGH, concentrated in the Lounge (also used for dining). The Lounge CO2 goes above 1500 ppm for 15 minutes or more on every day of the week, always at lunchtime, for 31 to 54 minutes at a time (7 episodes, 286 minutes in total, peak 1942 ppm on Thu 5 Nov). It is the only room over 1500 ppm. The lunchtime timing points to meal service with poor ventilation. On the same afternoon, Thu 5 Nov, Lounge PM2.5 spiked to 499 \u00b5g/m\u00b3 and the daily mean was 31.1 \u00b5g/m\u00b3, above the WHO 15 \u00b5g/m\u00b3 guideline. The source is not identified. Room1 has a medium problem: CO2 stays above 800 ppm overnight for 8 long episodes (peak 1324 ppm, never reaching 1500). Ensuite1 has a daily morning humidity spike to about 98% RH lasting 21 to 24 minutes, cause unclear. Room2 has a 19-hour data gap on 5 to 6 Nov, so its readings for that period are unknown. Outdoor data could not be retrieved, so outdoor influence is unknown.\n\nRecommended actions:\n1. Lounge: ventilate during and after lunch service (open windows or run mechanical extraction from around midday until CO2 falls back below 800 ppm). Consider a CO2 alarm at 1500 ppm, and check extraction and ventilation settings.\n2. Lounge: investigate the 5 Nov PM2.5 spike (cooking, candles, cleaning products or sensor artefact) and check whether it recurs.\n3. Room1: ventilate overnight (trickle vents or a fan) and check whether a closed door or occupancy is driving the overnight build-up.\n4. Ensuite1: check whether the morning humidity spike is caused by showering and whether the extraction fan runs; if there is no such activity, check the sensor.\n5. Room2 sensor: check the connection after the 5 to 6 Nov outage. Re-check outdoor data when the source is back.\n6. Review the CO2 sensor baseline: rooms that rarely air out may read low over time, so true levels may be higher than shown.\n\n### Ensuite1\n- [sensor] Ensuite1 relative humidity exceeded 60% for 15 minutes or more on every morning, in 7 episodes of 21 to 24 minutes each, starting around 07:20, peaking at 98.75% on 2026-11-03. The timing is the same every day, so this is probably a shower or sensor effect rather than a random event. Cause is unclear.\n- [info] Ensuite1 CO2 rose sharply on the morning of 2026-11-07, from about 445 ppm at 07:16 to a peak of 1883 ppm at 07:31, then fell back to about 430 ppm by 08:10. The rise was brief and stayed below the 15-minute threshold, so it is context rather than an exceedance finding.\n- [sensor] Ensuite1 and Room1 CO2 minimum readings were 400 ppm, at the NDIR baseline floor. If these rooms rarely air out, automatic baseline correction can pull readings low over time, so the CO2 figures for these rooms may under-report. The drift could not be checked with the tools available.\n\n### Lounge\n- [high] Lounge CO2 was above 1500 ppm for 15 minutes or more on all 7 days, in 7 episodes totalling 286 minutes, peak 1942 ppm on 2026-11-05. Every episode falls at lunchtime, so this is a high-severity air problem linked to meal service and poor ventilation.\n\n### Room1\n- [medium] Room1 CO2 was above 800 ppm for an hour or more on every night, in 8 episodes totalling 3739 minutes. The episodes run from late evening to about 08:00 and peak at 1324 ppm, never reaching 1500 ppm. This is a medium air problem from poor overnight ventilation.\n\n### Room2\n- [sensor] Room2 sensor data gap from 2026-11-05 06:00 to 2026-11-06 00:59 (19 hours). The sensor reconnected at 2026-11-06 02:00. Room2 coverage is 88.7% (8940 of 10080 readings). Air quality during the gap is unknown.\n\nData gaps: Outdoor air and weather data were unavailable (Open-Meteo 503), so outdoor influence on indoor levels could not be assessed. Room2 has no data from 2026-11-05 06:00 to 2026-11-06 00:59 (19 hours). The tool budget ran out before the Ensuite1 humidity spike and the Lounge PM2.5 event could be checked against a detailed window, and before CO2 baseline drift could be tested. The Lounge PM2.5 source on 2026-11-05 is unidentified; no meal or activity log was available. Ensuite1 CO2 was not checked for 1500 ppm exceedances; the 1883 ppm peak comes from the 1-minute window only.\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "model": "claude-haiku-5-5",
+    "turns": 6,
+    "tool_calls": 20,
+    "tool_errors": 2,
+    "input_tokens": 14,
+    "output_tokens": 13361,
+    "cache_write_tokens": 22964,
+    "cache_read_tokens": 59984,
+    "resubmits": 1,
+    "figure_problems": [
+      "1: figure 24 is not in the cited evidence",
+      "1: figure 30 is not in the cited evidence",
+      "5: figure 11 is not in the cited evidence",
+      "1: figure 24 is not in the cited evidence",
+      "1: figure 30 is not in the cited evidence"
+    ],
+    "dropped_findings": 1,
+    "cost_usd": 0.01015
+  }
+}

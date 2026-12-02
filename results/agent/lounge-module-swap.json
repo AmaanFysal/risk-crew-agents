@@ -1,0 +1,202 @@
+{
+  "case": "lounge-module-swap",
+  "scenarios": [
+    "care-week-lounge-module-swap",
+    "care-week-room1",
+    "care-week-room2",
+    "care-week-ensuite1"
+  ],
+  "seconds": 58.5,
+  "indoor_status": "ok",
+  "score": {
+    "issues": 5,
+    "found": [
+      [
+        "Lounge",
+        "co2",
+        "high"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "medium"
+      ],
+      [
+        "Room1",
+        "co2",
+        "medium"
+      ]
+    ],
+    "missed": [
+      [
+        "Ensuite1",
+        "rh",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "pm25",
+        "medium"
+      ]
+    ],
+    "false_alarms": [],
+    "day_recall": {
+      "Lounge/co2/high": 1.0,
+      "Lounge/co2/medium": 1.0,
+      "Room1/co2/medium": 1.0
+    },
+    "gaps_expected": [],
+    "gaps_declared": [],
+    "sensor_findings": [
+      "Lounge"
+    ],
+    "recall": 0.6
+  },
+  "findings": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "Lunchtime CO2 in the Lounge went above 1500 ppm on every day of the period, in 7 episodes of 15 minutes or more totalling 229 minutes, peaking at 1852 ppm around 13:00 to 13:43 UTC on Monday.",
+      "evidence": [
+        "ev_02"
+      ],
+      "cause": "air",
+      "severity": "high",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "Lounge CO2 stayed above 800 ppm for an hour or more on every day, in 11 episodes totalling 1372 minutes. Lunchtime episodes reach 1852 ppm, and evening episodes reach 952 ppm.",
+      "evidence": [
+        "ev_06"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "Room1 CO2 stayed above 800 ppm for an hour or more overnight on every night, in 8 episodes totalling 3739 minutes, peaking at 1324 ppm. Each episode runs from about 22:30 until about 08:00, and the room never reached 1500 ppm.",
+      "evidence": [
+        "ev_07"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "claim": "Ensuite1 humidity went above 60% for 15 minutes or more on every morning, in 7 episodes around 07:20 to 07:42 UTC, peaking at 98.75%. The source is likely showering, but this is not confirmed.",
+      "evidence": [
+        "ev_09"
+      ],
+      "cause": "unclear",
+      "severity": "medium",
+      "confidence": "medium",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "The Lounge sensor reconnected on 4 Nov at 10:15 UTC. The readings either side of this time were not checked, so the effect on the data is unknown.",
+      "evidence": [
+        "ev_14"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "medium",
+      "days": [
+        "2026-11-04"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": null,
+      "claim": "The Lounge has 10065 of 10080 expected PM2.5 readings (99.9% coverage), so 15 minutes are missing. No gap longer than an hour was recorded.",
+      "evidence": [
+        "ev_17",
+        "ev_14"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    }
+  ],
+  "data_gaps": [
+    "Ensuite1, Room1 and Room2 have full coverage (10080 readings) with no gaps over an hour and no reconnects after 2 Nov 00:00.",
+    "The Lounge reconnected on 4 Nov at 10:15 UTC. I did not check the CO2 or PM2.5 readings around that time, so any effect on the data is unknown.",
+    "The Lounge's 15 missing minutes are not explained.",
+    "The Lounge PM2.5 spike on 5 Nov was not traced to a source, and no other room was checked for it.",
+    "Room1 CO2 may be biased low by NDIR baseline correction in a room that does not air out. This was not tested, so the overnight levels may be understated.",
+    "The outdoor CO2 and PM2.5 rise on the weekend of 6 to 8 Nov is context only. Indoor PM2.5 stayed low on those days.",
+    "The tool budget ran out before I could check Ensuite1 and Room2 CO2 and humidity against the thresholds in more detail."
+  ],
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\nOverall risk this week is HIGH, driven by CO2 in the Lounge (also the dining room). Lunchtime CO2 went above 1500 ppm on all seven days, and the Lounge also had medium-level CO2 and a PM2.5 daily mean above the WHO guideline on Thursday. Room1 stays above 800 ppm overnight every night, which is a medium problem. Ensuite1 has a daily humidity spike to 98.75% each morning. Ensuite1 and Room2 had no CO2 or PM2.5 problems. Room1 had no 1500 ppm exceedance and Room2 had no CO2 issues.\n\nRecommended actions:\n1. Lounge (urgent): ventilate during and after lunch. Open windows or run mechanical extraction from 12:00 until 15:00, and check the ventilation strategy for meal service. Re-check the CO2 data next week to see if the 1500 ppm episodes stop.\n2. Lounge evening: CO2 stays above 800 ppm from about 17:45 to 19:00. Air the room after the evening meal.\n3. Room1 overnight: CO2 is above 800 ppm from about 22:30 to 08:00 every night, peaking at 1324 ppm. Increase overnight ventilation (trickle vents or a window open a little, if safe), and check whether the room is occupied overnight.\n4. Lounge PM2.5 on Thursday 5 Nov: the daily mean was 30.5 \u00b5g/m\u00b3 with a sustained rise to 494 \u00b5g/m\u00b3 around 12:20 to 12:45. Find out what happened at lunchtime that day (for example cooking, candles, cleaning products or smoking) and avoid repeating it. Outdoor PM2.5 was low that day, so the source was indoors.\n5. Ensuite1 humidity: the spikes happen daily around 07:20 to 07:42 and may come from morning showering. Extract the fan during and after showers and keep the door closed; check for mould.\n6. Sensors: the Lounge sensor reconnected on 4 Nov at 10:15 and lost 15 minutes of readings; check the Lounge data around that time. Keep the sensors in place and look at the Room1 CO2 trend, since the sensor may under-read in a room that never airs out.\n\n### Ensuite1\n- [sensor] Ensuite1 humidity went above 60% for 15 minutes or more on every morning, in 7 episodes around 07:20 to 07:42 UTC, peaking at 98.75%. The source is likely showering, but this is not confirmed.\n\n### Lounge\n- [high] Lunchtime CO2 in the Lounge went above 1500 ppm on every day of the period, in 7 episodes of 15 minutes or more totalling 229 minutes, peaking at 1852 ppm around 13:00 to 13:43 UTC on Monday.\n- [medium] Lounge CO2 stayed above 800 ppm for an hour or more on every day, in 11 episodes totalling 1372 minutes. Lunchtime episodes reach 1852 ppm, and evening episodes reach 952 ppm.\n- [sensor] The Lounge sensor reconnected on 4 Nov at 10:15 UTC. The readings either side of this time were not checked, so the effect on the data is unknown.\n- [sensor] The Lounge has 10065 of 10080 expected PM2.5 readings (99.9% coverage), so 15 minutes are missing. No gap longer than an hour was recorded.\n\n### Room1\n- [medium] Room1 CO2 stayed above 800 ppm for an hour or more overnight on every night, in 8 episodes totalling 3739 minutes, peaking at 1324 ppm. Each episode runs from about 22:30 until about 08:00, and the room never reached 1500 ppm.\n\nData gaps: Ensuite1, Room1 and Room2 have full coverage (10080 readings) with no gaps over an hour and no reconnects after 2 Nov 00:00. The Lounge reconnected on 4 Nov at 10:15 UTC. I did not check the CO2 or PM2.5 readings around that time, so any effect on the data is unknown. The Lounge's 15 missing minutes are not explained. The Lounge PM2.5 spike on 5 Nov was not traced to a source, and no other room was checked for it. Room1 CO2 may be biased low by NDIR baseline correction in a room that does not air out. This was not tested, so the overnight levels may be understated. The outdoor CO2 and PM2.5 rise on the weekend of 6 to 8 Nov is context only. Indoor PM2.5 stayed low on those days. The tool budget ran out before I could check Ensuite1 and Room2 CO2 and humidity against the thresholds in more detail.\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "model": "claude-haiku-5-5",
+    "turns": 5,
+    "tool_calls": 20,
+    "tool_errors": 0,
+    "input_tokens": 12,
+    "output_tokens": 14681,
+    "cache_write_tokens": 16757,
+    "cache_read_tokens": 42953,
+    "resubmits": 1,
+    "figure_problems": [
+      "0: figure 2 is not in the cited evidence",
+      "1: figure 1850 is not in the cited evidence",
+      "1: figure 950 is not in the cited evidence",
+      "3: figure 24 is not in the cited evidence",
+      "3: figure 24 is not in the cited evidence"
+    ],
+    "dropped_findings": 1,
+    "cost_usd": 0.00987
+  }
+}

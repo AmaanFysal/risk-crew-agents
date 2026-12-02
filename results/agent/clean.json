@@ -1,0 +1,265 @@
+{
+  "case": "clean",
+  "scenarios": [
+    "care-week-lounge",
+    "care-week-room1",
+    "care-week-room2",
+    "care-week-ensuite1"
+  ],
+  "seconds": 65.4,
+  "indoor_status": "ok",
+  "score": {
+    "issues": 5,
+    "found": [
+      [
+        "Ensuite1",
+        "rh",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "high"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "medium"
+      ],
+      [
+        "Room1",
+        "co2",
+        "medium"
+      ]
+    ],
+    "missed": [
+      [
+        "Lounge",
+        "pm25",
+        "medium"
+      ]
+    ],
+    "false_alarms": [],
+    "day_recall": {
+      "Ensuite1/rh/medium": 1.0,
+      "Lounge/co2/high": 1.0,
+      "Lounge/co2/medium": 1.0,
+      "Room1/co2/medium": 1.0
+    },
+    "gaps_expected": [],
+    "gaps_declared": [],
+    "sensor_findings": [
+      "Ensuite1",
+      "Room1"
+    ],
+    "recall": 0.8
+  },
+  "findings": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "CO2 above 1500 ppm for 15+ minutes on every day from 2 Nov to 8 Nov, at lunchtime: 7 episodes, 286 minutes in total, peak 1942 ppm on 5 Nov. This is a high-severity ventilation problem.",
+      "evidence": [
+        "ev_05",
+        "ev_02",
+        "ev_20"
+      ],
+      "cause": "air",
+      "severity": "high",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "CO2 above 800 ppm for an hour or more on 14 occasions (1677 minutes), mostly 12:00-14:50 and 17:45-19:10. These sit within the high-severity Lounge CO2 problem above, so no separate medium finding is raised.",
+      "evidence": [
+        "ev_08",
+        "ev_20"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "CO2 above 800 ppm for an hour or more on 8 occasions (3739 minutes), mostly overnight from about 22:30 to 08:00, peak 1324 ppm on 8 Nov. The room is not ventilated overnight. Daily means were 695.8 to 726.5 ppm. This is a medium-severity problem.",
+      "evidence": [
+        "ev_09",
+        "ev_06",
+        "ev_19"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "medium",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "pm25",
+      "claim": "Lounge PM2.5 daily mean was 31.1 \u00b5g/m\u00b3 on 5 Nov, above the WHO guideline of 15. It rose gradually from about 267 to a peak of 499 at 12:31, during the lunchtime CO2 peak. Outdoor PM2.5 that day averaged 11.6, so the source is probably indoors. The cause is not confirmed. This is a medium-severity problem.",
+      "evidence": [
+        "ev_14",
+        "ev_11",
+        "ev_17"
+      ],
+      "cause": "unclear",
+      "severity": "medium",
+      "confidence": "low",
+      "days": [
+        "2026-11-05"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "claim": "Relative humidity above 60% for 15+ minutes every morning around 07:20-07:42, on 7 occasions (160 minutes in total), peak 98.75% on 3 Nov. CO2 rose in step, which fits morning showering. This is a medium-severity problem.",
+      "evidence": [
+        "ev_16",
+        "ev_13",
+        "ev_12"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "medium",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "co2",
+      "claim": "Ensuite1 CO2 never exceeded 1500 ppm for 15+ minutes and never stayed above 800 ppm for an hour. The single peak of 1883 ppm on 7 Nov at 07:31 was a short morning spike that came with the humidity peak, not an outlier.",
+      "evidence": [
+        "ev_18",
+        "ev_07",
+        "ev_02"
+      ],
+      "cause": "air",
+      "severity": "info",
+      "confidence": "medium",
+      "days": [
+        "2026-11-07"
+      ]
+    },
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "Room1 and the Lounge show a daily minimum of exactly 400 ppm every day. This may mean the NDIR automatic baseline correction is pulling readings down, so the overnight Room1 problem may be under-reported.",
+      "evidence": [
+        "ev_19",
+        "ev_02"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "low",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": null,
+      "claim": "Sensor status for Ensuite1: no restart or reconnection since the start of the period (last connected 2 Nov 00:00), both modules healthy (lifetime 99.04% and 98.9%), and no gaps over one hour. Data coverage was 100% for all parameters.",
+      "evidence": [
+        "ev_15",
+        "ev_02",
+        "ev_03",
+        "ev_04"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": null,
+      "claim": "Device status (restarts, module changes and gaps) was not checked for the Lounge, Room1 or Room2, because the tool budget ran out. Their data coverage was 100%, so there were no missing readings.",
+      "evidence": [
+        "ev_02",
+        "ev_03",
+        "ev_04"
+      ],
+      "cause": "unclear",
+      "severity": "info",
+      "confidence": "low",
+      "days": []
+    }
+  ],
+  "data_gaps": [
+    "device_status was not checked for the Lounge, Room1 or Room2, so restarts, module changes and gaps over an hour in those rooms are unknown (coverage was 100%).",
+    "The cause of the 5 Nov Lounge PM2.5 spike (499 \u00b5g/m\u00b3 peak) is not confirmed. No source was identified.",
+    "CO2 baseline correction may bias readings low in every room, so the true CO2 levels, particularly overnight in Room1, may be higher than recorded.",
+    "The 9 Nov data is only one reading (end of period)."
+  ],
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\nOverall risk this week is HIGH in the Lounge (dining room) and MEDIUM in Room1 and Ensuite1. Room2 is fine. Data coverage was 100% in all four rooms, so no readings are missing.\n\n1. Lounge, CO2: Every day from 2 Nov to 8 Nov, CO2 went above 1500 ppm for 15+ minutes at lunchtime: 7 episodes and 286 minutes in total, peaking at 1942 ppm on 5 Nov. The average reading by hour peaks at 1550.7 ppm at 13:00. Above 800 ppm for an hour or more happened on 14 occasions, most at lunchtime and again in the early evening. Action: improve ventilation before, during and after lunch service (open windows or trickle vents, run any mechanical extraction, and consider a fixed CO2 alarm). Look at whether the room is over-occupied at lunch.\n\n2. Room1, CO2: Overnight CO2 stays above 800 ppm for hours each night, from about 22:30 to 08:00. This happened on 8 occasions, 3739 minutes in total, peaking at 1324 ppm. Daily averages are 695.8 to 726.5 ppm. The room is not ventilated overnight. Action: check and adjust night ventilation, background vents or window opening for the bedroom, and review whether the room is occupied overnight.\n\n3. Lounge, PM2.5: The daily average on 5 Nov was 31.1 \u00b5g/m\u00b3, above the WHO guideline of 15. The reading rose gradually from about 267 to a peak of 499 at 12:31, during the lunchtime CO2 peak. It was not a single-minute outlier. Outdoor PM2.5 that day averaged only 11.6, so the source appears to be indoors (for example cooking, candles or cleaning products). The cause is not confirmed. Action: find out what happened at lunchtime on 5 Nov.\n\n4. Ensuite1, humidity: Relative humidity went above 60% for 15+ minutes every morning, around 07:20 to 07:42, on 7 occasions (160 minutes in total), peaking at 98.75% on 3 Nov. CO2 rose in step, which fits morning showering. Action: run the extract fan during and after showers and ventilate for longer afterwards. Keep an eye on mould risk.\n\n5. Outdoor air: Outdoor PM2.5 was high on 6 to 8 Nov (daily averages 30.7, 34.4 and 29.9). Indoor PM2.5 stayed low in the Lounge (daily averages 7.4, 6.6 and 5.8). Keeping windows shut during those days appears to have protected the indoor air.\n\nSensor notes: No restarts or gaps over an hour were found for Ensuite1. Room2 was healthy all week (CO2 max 701 ppm, RH max 48.8%, PM2.5 mean 5.4). The CO2 readings may be biased low, because the minimum in every room is 400 ppm every day. This could be the automatic baseline correction, which would make the overnight Room1 problem look smaller than it is.\n\nAction priorities: (1) Lounge lunchtime ventilation, (2) Room1 night ventilation, (3) investigate the 5 Nov Lounge PM2.5 event, (4) Ensuite1 post-shower ventilation.\n\n### Ensuite1\n- [medium] Relative humidity above 60% for 15+ minutes every morning around 07:20-07:42, on 7 occasions (160 minutes in total), peak 98.75% on 3 Nov. CO2 rose in step, which fits morning showering. This is a medium-severity problem.\n- [info] Ensuite1 CO2 never exceeded 1500 ppm for 15+ minutes and never stayed above 800 ppm for an hour. The single peak of 1883 ppm on 7 Nov at 07:31 was a short morning spike that came with the humidity peak, not an outlier.\n- [sensor] Sensor status for Ensuite1: no restart or reconnection since the start of the period (last connected 2 Nov 00:00), both modules healthy (lifetime 99.04% and 98.9%), and no gaps over one hour. Data coverage was 100% for all parameters.\n\n### Lounge\n- [high] CO2 above 1500 ppm for 15+ minutes on every day from 2 Nov to 8 Nov, at lunchtime: 7 episodes, 286 minutes in total, peak 1942 ppm on 5 Nov. This is a high-severity ventilation problem.\n- [medium] CO2 above 800 ppm for an hour or more on 14 occasions (1677 minutes), mostly 12:00-14:50 and 17:45-19:10. These sit within the high-severity Lounge CO2 problem above, so no separate medium finding is raised.\n- [sensor] Lounge PM2.5 daily mean was 31.1 \u00b5g/m\u00b3 on 5 Nov, above the WHO guideline of 15. It rose gradually from about 267 to a peak of 499 at 12:31, during the lunchtime CO2 peak. Outdoor PM2.5 that day averaged 11.6, so the source is probably indoors. The cause is not confirmed. This is a medium-severity problem.\n- [sensor] Device status (restarts, module changes and gaps) was not checked for the Lounge, Room1 or Room2, because the tool budget ran out. Their data coverage was 100%, so there were no missing readings.\n\n### Room1\n- [medium] CO2 above 800 ppm for an hour or more on 8 occasions (3739 minutes), mostly overnight from about 22:30 to 08:00, peak 1324 ppm on 8 Nov. The room is not ventilated overnight. Daily means were 695.8 to 726.5 ppm. This is a medium-severity problem.\n- [sensor] Room1 and the Lounge show a daily minimum of exactly 400 ppm every day. This may mean the NDIR automatic baseline correction is pulling readings down, so the overnight Room1 problem may be under-reported.\n\nData gaps: device_status was not checked for the Lounge, Room1 or Room2, so restarts, module changes and gaps over an hour in those rooms are unknown (coverage was 100%). The cause of the 5 Nov Lounge PM2.5 spike (499 \u00b5g/m\u00b3 peak) is not confirmed. No source was identified. CO2 baseline correction may bias readings low in every room, so the true CO2 levels, particularly overnight in Room1, may be higher than recorded. The 9 Nov data is only one reading (end of period).\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "model": "claude-haiku-5-5",
+    "turns": 7,
+    "tool_calls": 20,
+    "tool_errors": 0,
+    "input_tokens": 16,
+    "output_tokens": 16252,
+    "cache_write_tokens": 21781,
+    "cache_read_tokens": 75569,
+    "resubmits": 1,
+    "figure_problems": [
+      "0: figure 2 is not in the cited evidence",
+      "2: figure 695 is not in the cited evidence",
+      "2: figure 727 is not in the cited evidence",
+      "3: figure 24 is not in the cited evidence",
+      "7: figure 200 is not in the cited evidence",
+      "7: figure 203 is not in the cited evidence",
+      "-1: figure 727 is not in any evidence"
+    ],
+    "dropped_findings": 0,
+    "cost_usd": 0.01161
+  }
+}
