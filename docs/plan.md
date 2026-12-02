@@ -271,13 +271,13 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
 | 2 | Clients | Done 2026-12-02: Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Done 2026-12-02: fixed analyst, simple writer, figure check, answer keys and `riskcrew eval run` scoring issue recall, false alarms, day recall and declared gaps. First end-to-end report. The baseline scores 5 of 5 with no false alarms on every case (see decisions.md) |
-| 4a | Harder eval set | The two harder scenarios with answer keys, `eval/requests.yaml` with expected answers, code scoring for the structured parts; the fixed analyst scored on all of it. No LLM |
+| 4a | Harder eval set | Done 2026-12-02: the drift and lunchtime-outage scenarios with answer keys, `eval/requests.yaml` with expected answers, code scoring of recall, precision and verdicts; the fixed analyst scored on every case and request |
 | 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run on every case and request (code-scored parts) and results committed |
-| 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run; the judge-scored parts of eval 1 added |
-| 6 | Faults | Every fault in the table injectable from config and recovering as described. Crash and resume test. Eval 2 run |
-| 7 | Interface and write-up | FastAPI, Streamlit side by side, LangSmith trace screenshots, README with results tables and fault instructions |
+| 6 | Faults | Every fault in the table injectable from config and recovering as described, including the outdoor fallback to cached data. Crash and resume test. Eval 2 run |
+| 7 | Interface and write-up | FastAPI, Streamlit side by side (a normal run and a fault run), LangSmith traces with screenshots, README with the graph, results tables and fault instructions |
+| 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run; the judge-scored parts of eval 1 added; README updated |
 
-Phase 3 comes before the agent so there is a working report and a score to beat before any agent code exists.
+Phases run in the order of the table. Phase 3 comes before the agent so there is a working report and a score to beat. Phases 6 and 7 come before 5 so the brief's main demo (a live run with a fault switched on, the recovery visible in the trace and the report) works as early as possible; the planner, researcher and judge then replace their stubs inside a pipeline that already demonstrates.
 
 ## Open questions
 
