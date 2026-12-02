@@ -8,9 +8,9 @@ import os
 import uuid
 from pathlib import Path
 
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-
-from riskcrew.graph import build_graph
+from riskcrew.config import load_faults
+from riskcrew.faults import InjectedCrash
+from riskcrew.graph import build_graph, sqlite_checkpointer
 from riskcrew.nodes import make_nodes
 
 DEFAULT_REQUEST = (
@@ -35,11 +35,19 @@ def _print_result(state: dict, thread_id: str) -> None:
 
 async def _run(request: str, thread_id: str, resume: bool, stub: bool, analyst: str) -> None:
     CHECKPOINTS.parent.mkdir(exist_ok=True)
-    async with AsyncSqliteSaver.from_conn_string(str(CHECKPOINTS)) as saver:
-        nodes = None if stub else make_nodes(analyst_kind=analyst)
-        graph = build_graph(nodes, checkpointer=saver)
+    faults = load_faults()
+    async with sqlite_checkpointer(str(CHECKPOINTS)) as saver:
+        nodes = None if stub else make_nodes(analyst_kind=analyst, faults=faults)
+        graph = build_graph(nodes, faults=faults, checkpointer=saver)
         config = {"configurable": {"thread_id": thread_id}}
-        state = await graph.ainvoke(None if resume else {"request": request}, config)
+        try:
+            state = await graph.ainvoke(None if resume else {"request": request}, config)
+        except InjectedCrash as e:
+            print(f"thread: {thread_id}\n\nThe run crashed: {e}.")
+            print("Its finished work is checkpointed. Continue it with:")
+            flags = " --stub" if stub else f" --analyst {analyst}"
+            print(f"  uv run riskcrew run --resume --thread-id {thread_id}{flags}")
+            raise SystemExit(1) from None
         _print_result(state, thread_id)
 
 

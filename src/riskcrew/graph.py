@@ -12,16 +12,20 @@ missing so the report still comes out.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import contextlib
+from dataclasses import dataclass, field
 from typing import Any
 
+import aiosqlite
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.errors import NodeError, NodeTimeoutError
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, RetryPolicy, Send
 
 from riskcrew import stubs
 from riskcrew.config import Faults, PipelineSettings, load_faults, load_pipeline
-from riskcrew.faults import inject
+from riskcrew.faults import crash, inject
 from riskcrew.state import Event, Section, State, WorkerTask
 
 # Which worker node builds which section.
@@ -42,6 +46,8 @@ class Nodes:
     outdoor: Any = stubs.outdoor
     writer: Any = stubs.writer
     judge: Any = stubs.judge
+    # Per worker: async (task, reason) -> Section, run once retries are used up.
+    fallbacks: dict[str, Any] = field(default_factory=dict)
 
 
 def dispatch(state: State) -> list[Send] | str:
@@ -68,18 +74,25 @@ def _describe(error: BaseException) -> str:
     return f"{type(error).__name__}: {error}"
 
 
-def make_error_handler(node: str, max_attempts: int):
-    """Runs once retries are used up: record the section as missing, keep going."""
+def make_error_handler(node: str, max_attempts: int, fallback: Any = None):
+    """Runs once retries are used up. Tries the worker's fallback if it has one;
+    otherwise, or if that fails too, records the section as missing. The run goes on."""
 
-    def handle(task: WorkerTask, error: NodeError) -> dict:
+    async def handle(task: WorkerTask, error: NodeError) -> dict:
         reason = _describe(error.error)
         if isinstance(error.error, RETRYABLE):
             reason += f"; gave up after {max_attempts} attempts"
+        events = [Event(node=node, kind="failed", detail=reason)]
+        if fallback is not None:
+            try:
+                section = await fallback(task, reason)
+                events.append(Event(node=node, kind="fallback", detail=section.note))
+                return {"sections": {task["section"]: section}, "events": events}
+            except Exception as e:  # the fallback failed too: declare the gap
+                reason += f"; fallback failed: {_describe(e)}"
+                events.append(Event(node=node, kind="failed", detail=f"fallback: {_describe(e)}"))
         section = Section(name=task["section"], status="missing", note=reason)
-        return {
-            "sections": {task["section"]: section},
-            "events": [Event(node=node, kind="failed", detail=reason)],
-        }
+        return {"sections": {task["section"]: section}, "events": events}
 
     handle.__name__ = f"{node}_error_handler"
     return handle
@@ -148,11 +161,11 @@ def build_graph(
             inject(node, faults.for_node(node), getattr(nodes, node)),
             input_schema=WorkerTask,
             retry_policy=retry,
-            timeout=w.timeout,
-            error_handler=make_error_handler(node, w.max_attempts),
+            timeout=w.timeouts.get(node, w.timeout),
+            error_handler=make_error_handler(node, w.max_attempts, nodes.fallbacks.get(node)),
         )
         g.add_edge(node, "writer")
-    g.add_node("writer", nodes.writer)
+    g.add_node("writer", crash(nodes.writer) if faults.writer == "crash" else nodes.writer)
     g.add_node("judge", nodes.judge)
     g.add_node("gate", make_gate(settings), destinations=("planner", END))
 
@@ -161,3 +174,15 @@ def build_graph(
     g.add_edge("writer", "judge")
     g.add_edge("judge", "gate")
     return g.compile(checkpointer=checkpointer)
+
+
+# State types the checkpointer may load back. LangGraph warns about (and will later
+# refuse) unregistered types in checkpoints.
+STATE_TYPES = ("Plan", "Section", "Report", "Verdict", "Event")
+
+
+@contextlib.asynccontextmanager
+async def sqlite_checkpointer(path: str):
+    serde = JsonPlusSerializer(allowed_msgpack_modules=[("riskcrew.state", t) for t in STATE_TYPES])
+    async with aiosqlite.connect(path) as conn:
+        yield AsyncSqliteSaver(conn, serde=serde)

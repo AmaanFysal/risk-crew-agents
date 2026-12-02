@@ -1,6 +1,9 @@
 # Graph behaviour. Times are in seconds.
 workers:
-  timeout: 180          # per attempt; the analyst's own step budget is set separately
+  timeout: 60           # per attempt, unless set below
+  timeouts:
+    analyst: 240        # the agent takes about a minute on a question; its tool budget is separate
+    outdoor: 20
   max_attempts: 3       # first try plus two retries
   initial_interval: 1.0 # first retry wait, doubled each time (with jitter)
   max_interval: 30.0

@@ -1,6 +1,10 @@
-# Fault injection. Set a worker to `error` or `timeout` to make it fail on
-# every attempt. RISKCREW_FAULTS overrides this file, e.g.
-#   RISKCREW_FAULTS="outdoor=error,analyst=timeout"
-analyst: none
-researcher: none
-outdoor: none
+# Fault injection. RISKCREW_FAULTS overrides this file, e.g.
+#   RISKCREW_FAULTS="outdoor=error,analyst=bad_output"
+# The demo and the recovery eval (riskcrew eval faults) switch these on one at a time.
+analyst: none     # error | timeout: the analyst node fails every attempt
+                  # bad_output: one finding gets a figure that is not in its evidence
+researcher: none  # error | timeout
+outdoor: none     # error | timeout: Open-Meteo unreachable, so cached data is used
+sensor_api: none  # down: the sensor API refuses connections
+agent_tool: none  # error: the agent's device_status tool fails
+writer: none      # crash: the run dies after the workers; resume with --resume

@@ -23,7 +23,7 @@ class InjectedFault(ConnectionError):
 
 def inject(node: str, mode: FaultMode, fn: Callable[..., Awaitable[Any]]):
     """Wrap an async worker so it fails the way `mode` says."""
-    if mode == "none":
+    if mode not in ("error", "timeout"):
         return fn
 
     @functools.wraps(fn)
@@ -34,3 +34,15 @@ def inject(node: str, mode: FaultMode, fn: Callable[..., Awaitable[Any]]):
         await asyncio.Event().wait()
 
     return faulty
+
+
+class InjectedCrash(RuntimeError):
+    """The run dies, as if the process were killed. Not retried and not handled."""
+
+
+def crash(fn: Callable[..., Awaitable[Any]]):
+    @functools.wraps(fn)
+    async def crashed(*args: Any, **kwargs: Any) -> Any:
+        raise InjectedCrash("injected crash after the workers finished")
+
+    return crashed

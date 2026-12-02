@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from riskcrew.analyst.models import Evidence
+from riskcrew.clients.errors import UpstreamUnavailable
 from riskcrew.clients.kaiterra import DeviceInfo, KaiterraClient
 from riskcrew.clients.open_meteo import OpenMeteoClient, OutdoorData
 from riskcrew.rules import coverage_gaps, episodes_above
@@ -58,6 +59,7 @@ class AnalystTools:
         self.evidence: list[Evidence] = []
         self._series: dict[str, dict[str, list[tuple[datetime, float]]]] = {}
         self._outdoor: OutdoorData | None = None
+        self.failing_tools: set[str] = set()  # fault injection: these tools fail
 
     # Plumbing
 
@@ -70,6 +72,8 @@ class AnalystTools:
         method = getattr(self, f"tool_{name}", None)
         if method is None:
             raise ToolError(f"unknown tool {name}")
+        if name in self.failing_tools:
+            raise UpstreamUnavailable(f"{name} failed (injected fault)")
         return self.record(name, args, await method(**args))
 
     def _room(self, room: str) -> DeviceInfo:

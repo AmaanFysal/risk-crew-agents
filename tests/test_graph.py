@@ -2,11 +2,10 @@ import asyncio
 from collections import Counter
 
 import pytest
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from riskcrew import stubs
 from riskcrew.config import Faults
-from riskcrew.graph import Nodes, build_graph
+from riskcrew.graph import Nodes, build_graph, sqlite_checkpointer
 from riskcrew.state import Section, Verdict
 
 REQUEST = {"request": "Assess Care Home A this week"}
@@ -150,7 +149,7 @@ async def test_resume_after_crash_does_not_repeat_finished_work(settings, no_fau
     nodes.writer = writer
     config = {"configurable": {"thread_id": "t1"}}
 
-    async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "cp.sqlite")) as saver:
+    async with sqlite_checkpointer(str(tmp_path / "cp.sqlite")) as saver:
         graph = build_graph(nodes, settings, no_faults, checkpointer=saver)
         with pytest.raises(RuntimeError, match="process killed"):
             await graph.ainvoke(REQUEST, config)

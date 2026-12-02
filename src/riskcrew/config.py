@@ -11,12 +11,13 @@ from pydantic import BaseModel
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
 
-FaultMode = Literal["none", "error", "timeout"]
+FaultMode = Literal["none", "error", "timeout", "bad_output", "down", "crash"]
 WORKER_NODES = ("analyst", "researcher", "outdoor")
 
 
 class WorkerSettings(BaseModel):
     timeout: float
+    timeouts: dict[str, float] = {}  # per worker, overriding `timeout`
     max_attempts: int
     initial_interval: float
     max_interval: float
@@ -33,12 +34,19 @@ class PipelineSettings(BaseModel):
 
 
 class Faults(BaseModel):
-    analyst: FaultMode = "none"
-    researcher: FaultMode = "none"
-    outdoor: FaultMode = "none"
+    """Which faults are switched on. Each switch accepts only the modes it supports."""
+
+    analyst: Literal["none", "error", "timeout", "bad_output"] = "none"
+    researcher: Literal["none", "error", "timeout"] = "none"
+    outdoor: Literal["none", "error", "timeout"] = "none"
+    sensor_api: Literal["none", "down"] = "none"  # the sensor API refuses connections
+    agent_tool: Literal["none", "error"] = "none"  # one of the agent's tools fails
+    writer: Literal["none", "crash"] = "none"  # the run dies after the workers finish
 
     def for_node(self, node: str) -> FaultMode:
-        return getattr(self, node, "none")
+        """The mode for a worker node's wrapper: only error and timeout act there."""
+        mode = getattr(self, node, "none")
+        return mode if mode in ("error", "timeout") else "none"
 
 
 class KaiterraSource(BaseModel):
@@ -88,7 +96,7 @@ def load_faults(config_dir: Path = CONFIG_DIR, env: str | None = None) -> Faults
     values = _read("faults.yaml", config_dir)
     env = os.environ.get("RISKCREW_FAULTS", "") if env is None else env
     values.update(parse_fault_env(env))
-    unknown = set(values) - set(WORKER_NODES)
+    unknown = set(values) - set(Faults.model_fields)
     if unknown:
         raise ValueError(f"Unknown fault nodes: {sorted(unknown)}")
     return Faults.model_validate(values)

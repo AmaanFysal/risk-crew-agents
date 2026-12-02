@@ -20,7 +20,7 @@ from riskcrew.analyst.router import route_request
 from riskcrew.analyst.tools import AnalystTools
 from riskcrew.clients.kaiterra import KaiterraClient, simulator_devices
 from riskcrew.clients.open_meteo import ATTRIBUTION, OpenMeteoClient, OutdoorData
-from riskcrew.config import Sources, load_models, load_sources
+from riskcrew.config import Faults, Sources, load_models, load_sources
 from riskcrew.figure_check import check_findings
 from riskcrew.graph import Nodes
 from riskcrew.rules import Thresholds, known_figures, load_thresholds
@@ -70,62 +70,125 @@ def format_outdoor(data: OutdoorData) -> str:
     return f"{text}\n\n{ATTRIBUTION}"
 
 
+# Port 9 (discard) has nothing listening, so connections are refused: a real failure.
+DOWN_URL = "http://127.0.0.1:9/v1"
+BAD_FIGURE = " It peaked at 9999 ppm."
+
+
+class BadOutputLLM:
+    """Fault injection: passes calls through, but adds a figure that is in no evidence to
+    the first finding of the agent's first submit, so the figure check has to catch it."""
+
+    def __init__(self, llm):
+        self.llm = llm
+        self.messages = self
+        self.done = False
+
+    async def create(self, **kwargs):
+        response = await self.llm.messages.create(**kwargs)
+        for block in response.content:
+            is_submit = block.type == "tool_use" and block.name == "submit"
+            if not self.done and is_submit and block.input.get("findings"):
+                block.input["findings"][0]["claim"] += BAD_FIGURE
+                self.done = True
+        return response
+
+    async def parse(self, **kwargs):
+        return await self.llm.messages.parse(**kwargs)
+
+
 def make_nodes(
     sources: Sources | None = None,
     thresholds: Thresholds | None = None,
     analyst_kind: str = "baseline",
+    faults: Faults | None = None,
 ) -> Nodes:
     """`analyst_kind` is "baseline" (fixed rules), "agent" (Claude with tools), or
-    "hybrid": the fixed analyst for a full weekly report, the agent for questions."""
+    "hybrid": the fixed analyst for a full weekly report, the agent for questions.
+
+    `faults` switches on the faults that act inside the nodes (sensor API down, a failing
+    agent tool, bad output); error, timeout and crash faults are applied by the graph.
+    """
     sources = sources or load_sources()
     thresholds = thresholds or load_thresholds()
+    faults = faults or Faults()
     setting = load_models()["analyst"]
+    known = known_figures(thresholds)
+    kaiterra_url = DOWN_URL if faults.sensor_api == "down" else sources.kaiterra.base_url
 
-    async def analyst(task: WorkerTask) -> dict:
-        client = KaiterraClient(sources.kaiterra.base_url, sources.kaiterra.key)
-        stats = None
-        try:
-            devices = await simulator_devices(sources.kaiterra.base_url)
-            route = None
-            if analyst_kind == "hybrid":
-                async with AsyncAnthropic() as llm:
-                    route, route_cost = await route_request(llm, task["request"], setting.model)
-            use_agent = analyst_kind == "agent" or (route is not None and route.kind == "question")
-            if use_agent:
-                outdoor = OpenMeteoClient(
-                    sources.outdoor.latitude, sources.outdoor.longitude, sources.outdoor.cache_dir
-                )
-                tools = AnalystTools(client, devices, outdoor, task["begin"], task["end"])
-                async with AsyncAnthropic() as llm:
-                    result, stats = await run_agent(
-                        llm, tools, task["request"], thresholds, setting.model, setting.effort
-                    )
-                await outdoor.aclose()
-            else:
-                result = await run_baseline(client, devices, task["begin"], task["end"], thresholds)
-        finally:
-            await client.aclose()
-        problems = check_findings(result.findings, result.evidence, known_figures(thresholds))
-        status, note = "ok", ""
+    def outdoor_client() -> OpenMeteoClient:
+        o = sources.outdoor
+        return OpenMeteoClient(o.latitude, o.longitude, o.cache_dir)
+
+    def indoor_section(result: AnalystResult, source: str, extra: dict, status="ok", note=""):
+        problems = check_findings(result.findings, result.evidence, known)
         if problems:
             status = "low_confidence"
-            note = f"{len(problems)} findings have figures not in their evidence"
-        section = Section(
+            note = (note + "; " if note else "") + (
+                f"{len(problems)} findings have figures not in their evidence"
+            )
+        return Section(
             name="indoor",
             status=status,
             note=note,
             content=format_indoor(result),
-            source=f"Kaiterra API ({'agent, ' + setting.model if stats else 'fixed analyst'})",
-            data=result.model_dump(mode="json")
-            | ({"stats": stats.model_dump() | {"cost_usd": stats.cost_usd}} if stats else {})
-            | ({"route": route.model_dump() | {"cost_usd": route_cost}} if route else {}),
+            source=source,
+            data=result.model_dump(mode="json") | extra,
         )
-        return {"sections": {"indoor": section}}
+
+    async def fixed(task: WorkerTask) -> AnalystResult:
+        client = KaiterraClient(kaiterra_url, sources.kaiterra.key)
+        try:
+            devices = await simulator_devices(kaiterra_url)
+            result = await run_baseline(client, devices, task["begin"], task["end"], thresholds)
+        finally:
+            await client.aclose()
+        if faults.analyst == "bad_output" and result.findings:
+            result.findings[0].claim += BAD_FIGURE
+        return result
+
+    async def analyst(task: WorkerTask) -> dict:
+        route = None
+        if analyst_kind == "hybrid":
+            async with AsyncAnthropic() as llm:
+                route, route_cost = await route_request(llm, task["request"], setting.model)
+        use_agent = analyst_kind == "agent" or (route is not None and route.kind == "question")
+        extra = {"route": route.model_dump() | {"cost_usd": route_cost}} if route else {}
+        if not use_agent:
+            result = await fixed(task)
+            return {
+                "sections": {
+                    "indoor": indoor_section(result, "Kaiterra API (fixed analyst)", extra)
+                }
+            }
+
+        client = KaiterraClient(kaiterra_url, sources.kaiterra.key)
+        outdoor = outdoor_client()
+        try:
+            devices = await simulator_devices(kaiterra_url)
+            tools = AnalystTools(client, devices, outdoor, task["begin"], task["end"])
+            if faults.agent_tool == "error":
+                tools.failing_tools.add("device_status")
+            async with AsyncAnthropic() as raw:
+                llm = BadOutputLLM(raw) if faults.analyst == "bad_output" else raw
+                result, stats = await run_agent(
+                    llm, tools, task["request"], thresholds, setting.model, setting.effort
+                )
+        finally:
+            await client.aclose()
+            await outdoor.aclose()
+        extra |= {"stats": stats.model_dump() | {"cost_usd": stats.cost_usd}}
+        source = f"Kaiterra API (agent, {setting.model})"
+        return {"sections": {"indoor": indoor_section(result, source, extra)}}
+
+    async def analyst_fallback(task: WorkerTask, reason: str) -> Section:
+        """The agent failed: the fixed analyst answers, with its full report."""
+        result = await fixed(task)
+        note = f"The analyst failed ({reason}); the fixed analyst answered instead"
+        return indoor_section(result, "Kaiterra API (fixed analyst)", {}, "fallback", note)
 
     async def outdoor(task: WorkerTask) -> dict:
-        client = OpenMeteoClient(
-            sources.outdoor.latitude, sources.outdoor.longitude, sources.outdoor.cache_dir
-        )
+        client = outdoor_client()
         try:
             data = await client.fetch(
                 task["begin"].date(), (task["end"] - timedelta(days=1)).date()
@@ -141,6 +204,25 @@ def make_nodes(
         )
         return {"sections": {"outdoor": section}}
 
+    async def outdoor_fallback(task: WorkerTask, reason: str) -> Section:
+        """Open-Meteo failed: use the last good response for the period, marked as cached."""
+        data = outdoor_client().cached(
+            task["begin"].date(), (task["end"] - timedelta(days=1)).date()
+        )
+        fetched = f"{data.fetched_at:%a %-d %b %H:%M} UTC"
+        note = f"Open-Meteo unavailable ({reason}); cached data fetched {fetched}"
+        return Section(
+            name="outdoor",
+            status="cached",
+            note=note,
+            content=format_outdoor(data),
+            source="Open-Meteo (cached)",
+            data=data.model_dump(mode="json"),
+        )
+
+    fallbacks = {"outdoor": outdoor_fallback}
+    if analyst_kind != "baseline":
+        fallbacks["analyst"] = analyst_fallback
     return Nodes(
         planner=stubs.planner,
         analyst=analyst,
@@ -148,4 +230,5 @@ def make_nodes(
         outdoor=outdoor,
         writer=writer,
         judge=stubs.judge,
+        fallbacks=fallbacks,
     )
