@@ -10,8 +10,6 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import timedelta
 
-from anthropic import AsyncAnthropic
-
 from riskcrew import stubs
 from riskcrew.analyst.agent import run_agent
 from riskcrew.analyst.baseline import run_baseline
@@ -23,6 +21,7 @@ from riskcrew.clients.open_meteo import ATTRIBUTION, OpenMeteoClient, OutdoorDat
 from riskcrew.config import Faults, Sources, load_models, load_sources
 from riskcrew.figure_check import check_findings
 from riskcrew.graph import Nodes
+from riskcrew.llm import claude
 from riskcrew.rules import Thresholds, known_figures, load_thresholds
 from riskcrew.state import Section, WorkerTask
 from riskcrew.writer import writer
@@ -150,7 +149,7 @@ def make_nodes(
     async def analyst(task: WorkerTask) -> dict:
         route = None
         if analyst_kind == "hybrid":
-            async with AsyncAnthropic() as llm:
+            async with claude() as llm:
                 route, route_cost = await route_request(llm, task["request"], setting.model)
         use_agent = analyst_kind == "agent" or (route is not None and route.kind == "question")
         extra = {"route": route.model_dump() | {"cost_usd": route_cost}} if route else {}
@@ -169,7 +168,7 @@ def make_nodes(
             tools = AnalystTools(client, devices, outdoor, task["begin"], task["end"])
             if faults.agent_tool == "error":
                 tools.failing_tools.add("device_status")
-            async with AsyncAnthropic() as raw:
+            async with claude() as raw:
                 llm = BadOutputLLM(raw) if faults.analyst == "bad_output" else raw
                 result, stats = await run_agent(
                     llm, tools, task["request"], thresholds, setting.model, setting.effort

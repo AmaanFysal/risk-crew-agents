@@ -12,6 +12,8 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from langsmith import trace
+
 from riskcrew.analyst.models import Evidence
 from riskcrew.clients.errors import UpstreamUnavailable
 from riskcrew.clients.kaiterra import DeviceInfo, KaiterraClient
@@ -69,12 +71,16 @@ class AnalystTools:
         return {"evidence_id": eid, **result}
 
     async def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
-        method = getattr(self, f"tool_{name}", None)
-        if method is None:
-            raise ToolError(f"unknown tool {name}")
-        if name in self.failing_tools:
-            raise UpstreamUnavailable(f"{name} failed (injected fault)")
-        return self.record(name, args, await method(**args))
+        # Each tool call is its own run in a LangSmith trace (a no-op when tracing is off).
+        with trace(name, run_type="tool", inputs=args) as run:
+            method = getattr(self, f"tool_{name}", None)
+            if method is None:
+                raise ToolError(f"unknown tool {name}")
+            if name in self.failing_tools:
+                raise UpstreamUnavailable(f"{name} failed (injected fault)")
+            out = self.record(name, args, await method(**args))
+            run.end(outputs=out)
+            return out
 
     def _room(self, room: str) -> DeviceInfo:
         if room not in self.devices:

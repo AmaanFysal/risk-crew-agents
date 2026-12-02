@@ -20,6 +20,18 @@ from riskcrew.nodes import make_nodes
 CHECKPOINTS = Path(".checkpoints/riskcrew.sqlite")
 
 
+def trace_config(thread_id: str, request: str, analyst: str, faults: Faults) -> dict:
+    """Run config with what a LangSmith trace should be found by: fault, analyst, thread."""
+    on = {k: v for k, v in faults.model_dump().items() if v != "none"}
+    tags = [f"analyst:{analyst}"] + ([f"fault:{k}={v}" for k, v in on.items()] or ["fault:none"])
+    return {
+        "configurable": {"thread_id": thread_id},
+        "run_name": "riskcrew " + (", ".join(f"{k}={v}" for k, v in on.items()) or "normal run"),
+        "tags": tags,
+        "metadata": {"thread_id": thread_id, "request": request, "faults": on, "analyst": analyst},
+    }
+
+
 class SectionOutcome(BaseModel):
     name: str
     status: str
@@ -89,7 +101,7 @@ async def run_pipeline(
     if kaiterra_url:
         sources.kaiterra.base_url = kaiterra_url
     checkpoints.parent.mkdir(parents=True, exist_ok=True)
-    config = {"configurable": {"thread_id": thread_id}}
+    config = trace_config(thread_id, request, analyst, faults)
     started = time.monotonic()
     crashed = False
     async with sqlite_checkpointer(str(checkpoints)) as saver:

@@ -11,6 +11,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from riskcrew.config import load_faults
+from riskcrew.demo import trace_config
 from riskcrew.faults import InjectedCrash
 from riskcrew.graph import build_graph, sqlite_checkpointer
 from riskcrew.nodes import make_nodes
@@ -41,7 +42,7 @@ async def _run(request: str, thread_id: str, resume: bool, stub: bool, analyst: 
     async with sqlite_checkpointer(str(CHECKPOINTS)) as saver:
         nodes = None if stub else make_nodes(analyst_kind=analyst, faults=faults)
         graph = build_graph(nodes, faults=faults, checkpointer=saver)
-        config = {"configurable": {"thread_id": thread_id}}
+        config = trace_config(thread_id, request, "stub" if stub else analyst, faults)
         try:
             state = await graph.ainvoke(None if resume else {"request": request}, config)
         except InjectedCrash as e:

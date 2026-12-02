@@ -10,6 +10,7 @@ dependencies = [
     "httpx>=0.28",
     "langgraph>=1.2.25",
     "langgraph-checkpoint-sqlite>=3.1.3",
+    "langsmith>=0.16",
     "pydantic>=2.14",
     "python-dotenv>=1.2",
     "pyyaml>=6.0",
@@ -42,3 +43,5 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# from the langsmith pytest plugin itself, not from this code
+filterwarnings = ["ignore:langsmith.wrappers._openai_agents is deprecated:DeprecationWarning"]
