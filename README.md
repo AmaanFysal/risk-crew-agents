@@ -2,7 +2,7 @@
 
 A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home. A planner, a data analyst agent, a guidance researcher and an outdoor data fetcher work in parallel; a writer drafts the report and a judge checks it. Any worker can be made to fail, and the report still comes out with the gap declared.
 
-Status: phases 0 to 4 done; the fault demo (cached outdoor data) is next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst hybrid` routes questions to the Claude agent analyst and the full report to the rules (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+Status: phases 0 to 4 and 6 done; the interface and write-up (phase 7) are next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst hybrid` routes questions to the Claude agent analyst and the full report to the rules (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
 
 ## Results so far
 
@@ -30,13 +30,28 @@ uv run riskcrew run --stub      # stub nodes: no simulator or network needed
 
 With the simulator serving the week on port 8790 (see Sensor data below), `uv run riskcrew run` writes the real report. `uv run riskcrew eval run --vks-dir <simulator checkout>` runs and scores every case.
 
-Make a worker fail and see the report come out with the gap declared:
+### Fault demo
+
+With the simulator serving the week (see Sensor data below), run once normally, which also caches the outdoor data, then switch a fault on:
 
 ```bash
-RISKCREW_FAULTS="outdoor=error" uv run riskcrew run --stub
+uv run riskcrew run --analyst hybrid
+RISKCREW_FAULTS="outdoor=error" uv run riskcrew run --analyst hybrid
 ```
 
-Faults are `error` or `timeout`, set per worker (`analyst`, `researcher`, `outdoor`) in `config/faults.yaml` or `RISKCREW_FAULTS`.
+The second report uses the cached outdoor data and says when it was fetched, and the run log shows the failure and the fallback. The switches are in `config/faults.yaml`:
+
+| Switch | Modes | What happens |
+|---|---|---|
+| `outdoor` | `error`, `timeout` | Retries with backoff, then cached outdoor data, marked with its fetch time |
+| `sensor_api` | `down` | The sensor API refuses connections: the indoor section is declared missing, the rest of the report stands |
+| `analyst` | `error`, `timeout` | Retries, then the fixed analyst answers instead of the agent, marked as a fallback |
+| `analyst` | `bad_output` | A finding gets a figure that is in no evidence: the figure check sends it back to the agent, or marks the fixed analyst's section low confidence |
+| `agent_tool` | `error` | The agent's device status tool fails; the agent works around it and says what it could not check |
+| `researcher` | `error`, `timeout` | Guidance declared missing |
+| `writer` | `crash` | The run dies after the workers; resume it with the command it prints |
+
+`uv run riskcrew eval faults --vks-dir <simulator checkout>` runs every fault on its own and writes `results/faults/summary.md`: all 12 runs produce a report and recover as above. Without the simulator, `--stub` runs the same faults on stub nodes.
 
 Resume a run that stopped part way, from its last checkpoint:
 
