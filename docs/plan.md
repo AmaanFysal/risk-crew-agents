@@ -27,7 +27,7 @@ request -> planner -> [ data analyst (agent) | guidance researcher (agent) | out
 | Data analyst | Agent (tool loop) | Haiku 5.5 | Investigate the sensor data with tools and return findings with evidence |
 | Guidance researcher | Agent (tool loop) | Haiku 5.5 | Ask GuideSearch one or more questions per finding, decide when it has enough, declare gaps |
 | Outdoor data | Code | none | Fetch Open-Meteo air quality and weather for the period, with cache |
-| Merge | Code | none | Collect section results and their status into one state object |
+| Merge | Code | none | The `sections` state reducer: collects section results and their status. Not a separate node |
 | Writer | LLM | Haiku 5.5 | Write the report from findings, guidance and outdoor data. No new figures |
 | Judge | LLM, structured output | Sonnet 5.5 | Score the report against the rubric, per section, with feedback |
 | Figure check | Code | none | Check every number in the report against tool outputs (runs before the judge) |
@@ -239,7 +239,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | # | Phase | Done when |
 |---|---|---|
 | 0 | Care home week scenarios in virtual-kaiterra-sensor | `vks serve` serves 5 rooms for 7 days; clean and 3 fault variants; answer key files exist |
-| 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, fake LLM, CI green |
+| 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
 | 2 | Clients | Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Baseline analyst, simple writer, figure check, `run_eval.py` scores issue recall and false alarms. First end-to-end report |
 | 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run and results committed |
