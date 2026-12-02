@@ -48,30 +48,34 @@ The resumed run reuses the workers' checkpointed results instead of running them
 
 ## The recovery eval
 
-`riskcrew eval faults` switches each fault on alone and runs the whole pipeline on the simulator, after a reference run with no fault, which also fills the outdoor cache as a normal earlier run would. The timeout runs shorten the time limit to 5 seconds so they finish in seconds. From `results/faults/`, one run each, about two minutes and $0.01 in all:
+`riskcrew eval faults` switches each fault on alone and runs the whole pipeline on the simulator, after a reference run with no fault, which also fills the outdoor cache as a normal earlier run would. The timeout runs shorten the time limit to 5 seconds so they finish in seconds. On the finished pipeline, from `results/faults/`, one run each, about six minutes and $0.55 in all (the phase 6 run, before the LLM planner, writer and judge, is in `results/faults-phase6/`):
 
-| Fault | Request | Indoor | Outdoor | Guidance | What happened |
-| --- | --- | --- | --- | --- | --- |
-| none (reference) | full report | ok | ok | ok | |
-| outdoor API error | full report | ok | cached | ok | Cached data, with when it was fetched |
-| outdoor API timeout | full report | ok | cached | ok | The same, after three timed-out attempts |
-| sensor API down | full report | missing | ok | ok | Declared missing, with the reason and the failed fallback |
-| sensor API down | lunch question | missing | ok | ok | The agent and its fallback both fail; declared |
-| analyst error | lunch question | fallback | ok | ok | The fixed analyst answered: recall 1.00, precision drops from 1.00 to 0.40 |
-| analyst timeout | lunch question | fallback | ok | ok | The same |
-| analyst bad output | lunch question | ok | ok | ok | The figure check caught 9999 and the resubmit fixed it |
-| analyst bad output | full report | low confidence | ok | ok | Flagged |
-| agent tool error | sensor question | ok | ok | ok | Found the sensor problem anyway and said which checks it could not make |
-| researcher error | full report | ok | ok | missing | Declared |
-| crash, then resume | full report | ok | ok | ok | Same indoor section as the reference, workers not re-run |
+| Fault | Request | Indoor | Outdoor | Guidance | Judge sent back | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| none (reference) | full report | ok | ok | ok | no | |
+| outdoor API error | full report | ok | cached | ok | once | Cached data, with when it was fetched |
+| outdoor API timeout | full report | ok | cached | ok | no | The same, after three timed-out attempts |
+| sensor API down | full report | missing | ok | ok | once | Declared missing; failed again on the re-run and released with the problem listed |
+| sensor API down | lunch question | missing | ok | ok | once | The planner could not read the room list from the sensor API either, so it fell back to the full-report plan; the indoor section failed and was declared, then the same as above |
+| analyst error | lunch question | fallback | not planned | ok | no | The fixed analyst answered: recall 1.00, precision drops from 1.00 to 0.40 |
+| analyst timeout | lunch question | fallback | not planned | ok | no | The same |
+| analyst bad output | lunch question | ok | not planned | ok | no | The figure check caught 9999 and the resubmit fixed it |
+| analyst bad output | full report | low confidence | ok | ok | once | Flagged |
+| agent tool error | sensor question | ok | not planned | not planned | no | Found the sensor problem anyway and said which checks it could not make |
+| researcher error | full report | ok | ok | missing | once | Declared; failed again on the re-run and released with the gap listed |
+| crash, then resume | full report | ok | ok | ok | once | Resumed from the checkpoint, workers not re-run |
 
-Every run produced a report. This eval ran before the LLM planner, writer and judge existed; re-running it on the full pipeline was cut short (below).
+"Not planned" means the planner left that section out for the question, which is right: the lunch question needs no outdoor data, and a sensor question needs neither outdoor data nor guidance.
+
+Every run produced a report and ended with the gate releasing it. Twice (the agent tool error and the researcher error) the writer's summary used a figure not in the sections, a bare count, so the plain report went out instead, flagged.
+
+Getting there took three attempts. The first stopped on the account's usage limit (below). The second found a real bug: after the judge sent back a section whose worker failed again, the run log stopped with no writer, judge or gate. A failed node does not follow its own edges, so the writer had only ever started because some other worker in the same pass had succeeded; when every worker in a pass failed, nothing started it, and the report left over was the previous pass's, with no open issues listed. The error handler now carries on to the writer itself, and the third attempt is the table above. See [Engineering problems](Issues-log.md), item 22.
 
 ## A real outage
 
-Partway through that re-run, the Anthropic credit behind the API key ran out. From the second case on, every Claude call returned 400 ("Your credit balance is too low"), and GuideSearch, which uses the same key, returned 502. Nothing was switched on; it was a real outage of every LLM-backed part at once.
+Partway through the first attempt at re-running the evals on the finished pipeline, the Anthropic credit behind the API key ran out. From the second case on, every Claude call returned 400 ("Your credit balance is too low"), and GuideSearch, which uses the same key, returned 502. Nothing was switched on; it was a real outage of every LLM-backed part at once.
 
-All 27 runs still produced a report. The planner fell back to the full-report plan, the writer to the plain report with the reason flagged, the judge released each report marked not reviewed, guidance was declared missing, and the fixed analyst still found 5 of 5 issues on the full reports. The run's summaries are in `results/no-credit/`. As a measure of phase 5 the run is useless, so its numbers were not kept as results; as a test of the fallbacks it was the most convincing run of the project.
+All 27 runs still produced a report. The planner fell back to the full-report plan, the writer to the plain report with the reason flagged, the judge released each report marked not reviewed, guidance was declared missing, and the fixed analyst still found 5 of 5 issues on the full reports. The run's summaries are in `results/no-credit/`. As a measure of the pipeline the run was useless, so its numbers were not kept as results; as a test of the fallbacks it was the most convincing run of the project. After credit was added, a later attempt stopped on a different 400, "You have reached your specified API usage limits": a spend limit on the account. Raising it let the evals finish.
 
 ## In the traces
 

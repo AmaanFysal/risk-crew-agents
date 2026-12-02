@@ -1,0 +1,191 @@
+{
+  "case": "room2-offline",
+  "scenarios": [
+    "care-week-lounge",
+    "care-week-room1",
+    "care-week-room2-offline",
+    "care-week-ensuite1"
+  ],
+  "seconds": 3.1,
+  "indoor_status": "ok",
+  "score": {
+    "issues": 5,
+    "found": [
+      [
+        "Ensuite1",
+        "rh",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "high"
+      ],
+      [
+        "Lounge",
+        "co2",
+        "medium"
+      ],
+      [
+        "Lounge",
+        "pm25",
+        "medium"
+      ],
+      [
+        "Room1",
+        "co2",
+        "medium"
+      ]
+    ],
+    "missed": [],
+    "false_alarms": [],
+    "day_recall": {
+      "Ensuite1/rh/medium": 1.0,
+      "Lounge/co2/high": 1.0,
+      "Lounge/co2/medium": 1.0,
+      "Lounge/pm25/medium": 1.0,
+      "Room1/co2/medium": 1.0
+    },
+    "gaps_expected": [
+      "Room2"
+    ],
+    "gaps_declared": [
+      "Room2"
+    ],
+    "sensor_findings": [
+      "Room2"
+    ],
+    "recall": 1.0
+  },
+  "findings": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "evidence": [
+        "ev_03"
+      ],
+      "cause": "air",
+      "severity": "high",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "claim": "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "evidence": [
+        "ev_04"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Lounge",
+      "param": "pm25",
+      "claim": "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "evidence": [
+        "ev_05"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-05"
+      ]
+    },
+    {
+      "room": "Room1",
+      "param": "co2",
+      "claim": "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "evidence": [
+        "ev_08"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    },
+    {
+      "room": "Room2",
+      "param": null,
+      "claim": "No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).",
+      "evidence": [
+        "ev_09"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "high",
+      "days": [
+        "2026-11-05"
+      ]
+    },
+    {
+      "room": "Room2",
+      "param": null,
+      "claim": "The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.",
+      "evidence": [
+        "ev_10"
+      ],
+      "cause": "sensor",
+      "severity": "info",
+      "confidence": "high",
+      "days": [
+        "2026-11-06"
+      ]
+    },
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "claim": "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
+      "evidence": [
+        "ev_13"
+      ],
+      "cause": "air",
+      "severity": "medium",
+      "confidence": "high",
+      "days": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-07",
+        "2026-11-08"
+      ]
+    }
+  ],
+  "data_gaps": [
+    "No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours)."
+  ],
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\n### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- [sensor] No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n- [sensor] The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.\n\nData gaps: No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "cost_usd": 9.3e-05
+  }
+}

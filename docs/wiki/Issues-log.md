@@ -50,13 +50,16 @@ The problems worth knowing about, roughly in the order they came up. Most were f
 
 **18. A hidden exit code.** See [Testing](Testing.md): one judge-check run went ahead with failing tests because `pytest | tail` reports `tail`'s exit code.
 
-**19. The API credit ran out.** Partway through re-running the evals on the full pipeline, every Claude call started returning 400, and GuideSearch with it. It could not be topped up, so the full-pipeline numbers were never measured. The pipeline itself kept producing reports, which turned into the best evidence of its fallbacks; see [Faults and recovery](Faults-and-recovery.md).
+**19. The API credit ran out.** Partway through re-running the evals on the full pipeline, every Claude call started returning 400, and GuideSearch with it. The pipeline kept producing reports, which turned into the best evidence of its fallbacks; see [Faults and recovery](Faults-and-recovery.md). The evals were finished later, after credit was added and then an account spend limit raised.
 
 **20. A deprecation warning that was not the pipeline's.** LangSmith warned that the project's API key had called deprecated endpoints. Those were two one-off lookups used to find trace URLs for screenshots; nothing in the repo calls them.
 
 **21. A withdrawn source.** The clearest source for the humidity threshold, an HSE note for inspectors, has been removed from hse.gov.uk and could not be fetched from the archive. The threshold is now sourced from CIBSE TM40, read through summaries; see [Scenarios and data](Scenarios-and-data.md).
 
+**22. A run that stopped without a word.** Re-running the recovery eval on the finished pipeline, the sensor-down and researcher-error runs had run logs ending after the judge's re-plan: no writer, judge or gate. A failed node does not follow its own edges, so the writer had only started because other workers in the same pass succeeded. When the one section the judge sent back failed again, nothing started the writer, and the report left over was the previous pass's, with no open issues listed. The same would have happened if every worker failed on a first pass. No earlier test or eval hit it, because a stub judge never sent anything back and every earlier fault run had healthy workers alongside the failing one. The error handler now returns `Command(goto="writer")`, and two tests cover it.
+
 ## Still open
 
 - Tool calls that fail inside the agent show as successful steps in LangSmith traces.
-- The analyst and recovery evals have not been run on the full phase 5 pipeline, and the judge-scored parts of the analyst eval were never built. Both need API credit.
+- The judge-scored parts of the analyst eval were never built: whether the agent warns about drifting readings, or says Thursday's lunch is unknown.
+- The writer's figure check rejects bare counts ("2 rooms") that are not in the sections, which twice sent the plain report out in the recovery eval.

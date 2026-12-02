@@ -10,7 +10,9 @@
       "guidance": "ok",
       "outdoor": "ok"
     },
-    "notes": {},
+    "notes": {
+      "guidance": "not covered by the guidance: G3, G4"
+    },
     "flags": [],
     "events": [
       "gate: released"
@@ -18,8 +20,8 @@
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 3.2,
-    "cost_usd": 9e-05,
+    "seconds": 25.6,
+    "cost_usd": 0.06375,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -37,21 +39,23 @@
       "outdoor": "cached"
     },
     "notes": {
-      "outdoor": "Open-Meteo unavailable (InjectedFault: outdoor: injected error; gave up after 3 attempts); cached data fetched Wed 2 Dec 16:07 UTC"
+      "guidance": "not covered by the guidance: G3, G4",
+      "outdoor": "Open-Meteo unavailable (InjectedFault: outdoor: injected error; gave up after 3 attempts); cached data fetched Wed 2 Dec 18:22 UTC"
     },
     "flags": [
-      "outdoor: cached (Open-Meteo unavailable (InjectedFault: outdoor: injected error; gave up after 3 attempts); cached data fetched Wed 2 Dec 16:07 UTC)"
+      "outdoor: cached (Open-Meteo unavailable (InjectedFault: outdoor: injected error; gave up after 3 attempts); cached data fetched Wed 2 Dec 18:22 UTC)"
     ],
     "events": [
       "outdoor: failed",
       "outdoor: fallback",
+      "gate: replan",
       "gate: released"
     ],
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 3.9,
-    "cost_usd": 9e-05,
+    "seconds": 49.8,
+    "cost_usd": 0.0711,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -69,10 +73,11 @@
       "outdoor": "cached"
     },
     "notes": {
-      "outdoor": "Open-Meteo unavailable (timed out after 5.0s; gave up after 3 attempts); cached data fetched Wed 2 Dec 16:07 UTC"
+      "guidance": "not covered by the guidance: G3, G4",
+      "outdoor": "Open-Meteo unavailable (timed out after 5.0s; gave up after 3 attempts); cached data fetched Wed 2 Dec 18:22 UTC"
     },
     "flags": [
-      "outdoor: cached (Open-Meteo unavailable (timed out after 5.0s; gave up after 3 attempts); cached data fetched Wed 2 Dec 16:07 UTC)"
+      "outdoor: cached (Open-Meteo unavailable (timed out after 5.0s; gave up after 3 attempts); cached data fetched Wed 2 Dec 18:22 UTC)"
     ],
     "events": [
       "outdoor: failed",
@@ -82,8 +87,8 @@
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 18.5,
-    "cost_usd": 9e-05,
+    "seconds": 28.3,
+    "cost_usd": 0.0628,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -101,12 +106,17 @@
       "outdoor": "ok"
     },
     "notes": {
-      "indoor": "UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed"
+      "indoor": "UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed",
+      "guidance": "not covered by the guidance: G3, G4"
     },
     "flags": [
       "indoor: missing (UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed)"
     ],
     "events": [
+      "planner: fallback",
+      "analyst: failed",
+      "analyst: failed",
+      "gate: replan",
       "analyst: failed",
       "analyst: failed",
       "gate: released"
@@ -114,8 +124,8 @@
     "recall": null,
     "precision": null,
     "indoor_content": "",
-    "seconds": 8.4,
-    "cost_usd": 0,
+    "seconds": 33.5,
+    "cost_usd": 0.06331,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -133,12 +143,17 @@
       "outdoor": "ok"
     },
     "notes": {
-      "indoor": "UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed"
+      "indoor": "UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed",
+      "guidance": "not covered by the guidance: G3, G4"
     },
     "flags": [
       "indoor: missing (UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts; fallback failed: UpstreamUnavailable: Kaiterra API unreachable: ConnectError: All connection attempts failed)"
     ],
     "events": [
+      "planner: fallback",
+      "analyst: failed",
+      "analyst: failed",
+      "gate: replan",
       "analyst: failed",
       "analyst: failed",
       "gate: released"
@@ -146,8 +161,8 @@
     "recall": null,
     "precision": null,
     "indoor_content": "",
-    "seconds": 8.2,
-    "cost_usd": 0,
+    "seconds": 30.3,
+    "cost_usd": 0.06138,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -161,8 +176,7 @@
     "report_produced": true,
     "sections": {
       "indoor": "fallback",
-      "guidance": "ok",
-      "outdoor": "ok"
+      "guidance": "ok"
     },
     "notes": {
       "indoor": "The analyst failed (InjectedFault: analyst: injected error; gave up after 3 attempts); the fixed analyst answered instead"
@@ -178,8 +192,8 @@
     "recall": 1.0,
     "precision": 0.4,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 4.7,
-    "cost_usd": 0,
+    "seconds": 21.8,
+    "cost_usd": 0.04336,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -191,8 +205,7 @@
     "report_produced": true,
     "sections": {
       "indoor": "fallback",
-      "guidance": "ok",
-      "outdoor": "ok"
+      "guidance": "ok"
     },
     "notes": {
       "indoor": "The analyst failed (timed out after 5.0s; gave up after 3 attempts); the fixed analyst answered instead"
@@ -208,8 +221,8 @@
     "recall": 1.0,
     "precision": 0.4,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 19.8,
-    "cost_usd": 0,
+    "seconds": 31.0,
+    "cost_usd": 0.01878,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -223,8 +236,7 @@
     "report_produced": true,
     "sections": {
       "indoor": "ok",
-      "guidance": "ok",
-      "outdoor": "ok"
+      "guidance": "ok"
     },
     "notes": {},
     "flags": [],
@@ -233,9 +245,9 @@
     ],
     "recall": 1.0,
     "precision": 1.0,
-    "indoor_content": "No. The Lounge was not well ventilated at lunchtimes this week. On every day of the report period, CO2 rose above 1500 ppm at about 12:50 to 13:10 UTC and stayed there for 31 to 54 minutes, peaking at 1942 ppm on Thursday. The hourly average was 1134.3 ppm at 12:00 and 1550.7 ppm at 13:00. Each day CO2 stayed above 800 ppm from about 12:00 to 14:50, for 160 to 170 minutes. The sensor showed no gaps and no restarts, and overnight readings of 408.6 to 411.3 ppm look normal, so the readings look reliable.\n\n### Lounge\n- [high] Lounge CO2 exceeded 1500 ppm at lunchtime on all 7 days, for 31 to 54 minutes a day (286 minutes in total), peaking at 1942 ppm on 2026-11-05. This is a high-severity ventilation problem.\n- [medium] Lounge CO2 stayed above 800 ppm for an hour or more on every day, mostly from about 12:00 to 14:50 UTC, with a second evening episode around 17:50 to 19:10. This is a medium-severity ventilation problem.\n- [sensor] The Lounge CO2 sensor showed no data gaps over 1 hour and no restart or module change during the period, so the lunchtime readings are not explained by a sensor fault. Overnight CO2 stayed between 408.6 and 411.3 ppm, consistent with outdoor air, with no sign of baseline drift.\n\nData gaps: No data gaps over 1 hour were found in the Lounge CO2 record. The report period ends at 00:00 UTC on Monday 9 November, so the last day covered is Sunday 8 November.",
-    "seconds": 20.3,
-    "cost_usd": 0.00307,
+    "indoor_content": "No. The Lounge was not well ventilated at lunchtimes this week. CO2 went above 1500 ppm around lunchtime on every day, for 31 to 54 minutes a day, peaking at 1942 ppm on Thu 5 Nov. The hour from 13:00 to 14:00 UTC averaged 1550.7 ppm across the week. Under the HSE guidance, readings consistently above 1500 ppm for 15 minutes or more mean ventilation needs to improve, so this is a high-severity problem. The sensor shows no gaps or restarts this week, so these readings are reliable.\n\n### Lounge\n- [high] Lounge CO2 exceeded 1500 ppm for 15 minutes or more around lunchtime on every day this week: 7 episodes, 286 minutes in total, lasting 31 to 54 minutes a day, peak 1942 ppm on Thu 5 Nov. The hour averaging 1550.7 ppm at 13:00 UTC shows the lunchtime peak.\n\nData gaps: No gaps over one hour and no reconnects in the Lounge sensor data this week (ev_04), so no sensor-side uncertainty was found for this question.",
+    "seconds": 24.2,
+    "cost_usd": 0.02356,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -253,19 +265,21 @@
       "outdoor": "ok"
     },
     "notes": {
-      "indoor": "1 findings have figures not in their evidence"
+      "indoor": "1 findings have figures not in their evidence",
+      "guidance": "not covered by the guidance: G3, G4"
     },
     "flags": [
       "indoor: low_confidence (1 findings have figures not in their evidence)"
     ],
     "events": [
+      "gate: replan",
       "gate: released"
     ],
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm. It peaked at 9999 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 2.3,
-    "cost_usd": 9e-05,
+    "seconds": 34.5,
+    "cost_usd": 0.06529,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -278,20 +292,21 @@
     "case": "room2-offline",
     "report_produced": true,
     "sections": {
-      "indoor": "ok",
-      "guidance": "ok",
-      "outdoor": "ok"
+      "indoor": "ok"
     },
     "notes": {},
-    "flags": [],
+    "flags": [
+      "writer: fallback (summary and actions left out: ValueError: figures not in the sections: 2)"
+    ],
     "events": [
+      "writer: fallback",
       "gate: released"
     ],
     "recall": 1.0,
     "precision": 1.0,
-    "indoor_content": "Yes, in part. The one clear sensor problem this week is a data gap on the Room2 CO2 sensor: no readings from about 06:00 on Thu 5 Nov to about 01:00 on Fri 6 Nov. Only 8,940 of 10,080 expected readings arrived (88.7% coverage). Air in Room2 during the gap is unknown. The other three sensors have full CO2 coverage. I could not check device status (restarts, reconnections, module changes) for any room because the device status tool failed on every attempt, so those events are unknown. Room2's daily CO2 minimums stayed between 411 and 430 ppm all week with no downward trend, so I see no sign of baseline correction pulling readings down.\n\n### Ensuite1\n- [sensor] Device status (last connection, restarts, module changes, gaps) could not be retrieved for Ensuite1, so any restart or module replacement this week is unknown.\n\n### Lounge\n- [sensor] Device status could not be retrieved for the Lounge, so any restart or module replacement this week is unknown.\n\n### Room1\n- [sensor] Device status could not be retrieved for Room1, so any restart or module replacement this week is unknown.\n\n### Room2\n- [sensor] Room2 CO2 sensor has a data gap from about 06:00 Thu 5 Nov to about 01:00 Fri 6 Nov. Only 8940 of 10080 expected readings arrived (88.7% coverage). Air in Room2 during the gap is unknown.\n- [sensor] Room2 CO2 daily minimums stayed between 411 and 430 ppm all week with no downward trend, so no sign of the NDIR baseline correction pulling readings down.\n- [sensor] Device status could not be retrieved for Room2, so any restart, reconnection or module replacement is unknown. This matters because of the Room2 CO2 data gap.\n\nData gaps: Device status (last connection, restarts, reconnections, module changes) is unavailable for all four rooms; the tool failed on every call. Room2 CO2 has no readings from about 06:00 Thu 5 Nov to about 01:00 Fri 6 Nov, so its air quality in that window is unknown. Outlier checks and PM2.5, PM10, TVOC, temperature and humidity sensor health were not examined in this sensor-focused review.",
+    "indoor_content": "Yes, one sensor problem: Room2's CO2 sensor has a data gap. It has 8,940 readings against 10,080 expected (88.7% coverage). Most of the gap is on Thu 5 Nov, which has only 360 readings against 1,440 on a full day: readings stop after about 06:00 and only resume at midnight, so most of that day is unknown. Fri 6 Nov also has fewer readings than a full day (1,380 against 1,440). Nothing in the data shows what the air was like during these gaps, so treat them as unknown, not fine.\n\nI could not check restarts, reconnections or module changes for any room: the device status tool failed on every attempt. That leaves the sensors' connection history unknown for the whole week.\n\nThe Ensuite1 CO2 peak of 1,883 ppm on 7 Nov (around 07:31) rose and fell over about an hour, so it looks like real occupancy, not a sensor outlier. Ensuite1, Lounge and Room1 all have full coverage (100%) for CO2.\n\n### Room2\n- [sensor] Room2 CO2 sensor has a data gap: 8,940 of 10,080 readings (88.7% coverage). Thu 5 Nov has only 360 readings against 1,440 on a full day, with readings running only from midnight to about 06:00. Fri 6 Nov has 1,380 readings against 1,440.\n- [sensor] Device status could not be retrieved for any room (Ensuite1, Lounge, Room1, Room2), so restarts, reconnections, module changes and connection gaps for the week are unknown.\n\nData gaps: Room2 CO2: 5 Nov has only 360 of 1,440 readings (readings run from midnight to about 06:00), and 6 Nov has 1,380 of 1,440; the exact times of the missing readings on 6 Nov are unknown. Device status unavailable for all four rooms, so restarts, reconnections and module changes could not be checked. Outlier checks were only done for the Ensuite1 CO2 peak; other rooms and parameters were not scanned for single-reading spikes. CO2 baseline drift (NDIR automatic baseline correction) was not assessed; daily CO2 minima of about 400 to 430 ppm are consistent with outdoor-level readings but I cannot confirm whether any room's readings are biased low.",
     "seconds": 33.0,
-    "cost_usd": 0.00512,
+    "cost_usd": 0.01204,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -312,17 +327,22 @@
       "guidance": "InjectedFault: researcher: injected error; gave up after 3 attempts"
     },
     "flags": [
-      "guidance: missing (InjectedFault: researcher: injected error; gave up after 3 attempts)"
+      "guidance: missing (InjectedFault: researcher: injected error; gave up after 3 attempts)",
+      "writer: fallback (summary and actions left out: ValueError: figures not in the sections: 5)"
     ],
     "events": [
       "researcher: failed",
+      "writer: fallback",
+      "gate: replan",
+      "researcher: failed",
+      "writer: fallback",
       "gate: released"
     ],
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 4.9,
-    "cost_usd": 0.0001,
+    "seconds": 24.6,
+    "cost_usd": 0.0058,
     "crashed_and_resumed": false,
     "resume_seconds": null
   },
@@ -339,17 +359,20 @@
       "guidance": "ok",
       "outdoor": "ok"
     },
-    "notes": {},
+    "notes": {
+      "guidance": "not covered by the guidance: G3, G4"
+    },
     "flags": [],
     "events": [
+      "gate: replan",
       "gate: released"
     ],
     "recall": 1.0,
     "precision": 1.0,
     "indoor_content": "### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- No problems found.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
-    "seconds": 2.5,
-    "cost_usd": 9e-05,
+    "seconds": 45.6,
+    "cost_usd": 0.06175,
     "crashed_and_resumed": true,
-    "resume_seconds": 0.0
+    "resume_seconds": 29.3
   }
 ]

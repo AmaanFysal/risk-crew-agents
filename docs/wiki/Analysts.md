@@ -54,21 +54,23 @@ The first version of the check was the biggest single reason the agent looked ba
 
 ## Routing
 
-The agent spends its 20 tool calls before it has checked every room and parameter of a full report: every full report in the phase 4 eval used 19 or 20. On questions it does much better than the rules. So a full report goes to the fixed analyst and a question to the agent. The planner makes that call now; in phase 4 a single cheap Haiku call did, and routed all 15 eval requests correctly.
+The agent spends its 20 tool calls before it has checked every room and parameter of a full report: every full report in the phase 4 eval used 19 or 20. On questions it does much better than the rules. So a full report goes to the fixed analyst and a question to the agent. The planner makes that call now and routed all 15 eval requests correctly; in phase 4 a single cheap Haiku call did the same job, also 15 of 15.
 
 If the agent fails on a question, the fixed analyst answers instead and the section is marked as a fallback.
 
 ## How they compare
 
-From the phase 4 eval, one run each:
+The fixed analyst and the agent on their own are from the phase 4 eval; the last column is the finished pipeline, with the planner routing each request and the writer and judge in place. One run each:
 
-| Request | Fixed analyst | Agent | Routed |
+| Request | Fixed analyst | Agent alone | Finished pipeline |
 | --- | --- | --- | --- |
-| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 | recall 0.80 to 1.00 |
+| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 | recall 0.80 to 1.00, precision 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses the outliers and the drift | finds 5 of 5 | finds 5 of 5, precision 1.00 |
+| Sensor problems, 5 cases | finds 3 of 5; misses the outliers and the drift | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers this run), precision 1.00 |
 | Open the windows now? | no answer | right ("yes") | right ("yes") |
-| Bedrooms overnight | precision 0.20 | precision 0.50 | precision 0.57 |
-| Cost for all 15 requests | free | about $0.09 | about $0.04 |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 1.00 |
+| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.01 to $0.05 for a question |
+
+The planner sent all 15 requests the right way. The finished pipeline costs more per request than the agent alone because it includes GuideSearch's answers and the Sonnet judge. The missed outliers are the run-to-run variation described under [Results and limits](Results-and-limits.md): the agent found them in both earlier runs.
 
 The agent got there in three runs. The first showed it filing problems in its answer but not as findings, and judging sensor events harmless; a prompt change for those two rules made no clear difference on its own; then logging the figure check's complaints showed most failures were the checker's fault. The prompt was adjusted on the same cases it is scored on, which flatters the agent.

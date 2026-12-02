@@ -58,19 +58,23 @@ Left: the outdoor API failing. The `outdoor` node runs three times (retries with
 
 ### Recovery
 
-Each fault switched on alone, end to end on the simulator (`riskcrew eval faults`, `results/faults/`, one run each):
+Each fault switched on alone, end to end on the finished pipeline (planner, analysts, GuideSearch, writer and judge) on the simulator (`riskcrew eval faults`, `results/faults/`, one run each, $0.55 in all). Every run produced a report and ended with the judge releasing it:
 
 | Fault | What happened |
-|---|---|
+| --- | --- |
 | Outdoor API error or timeout | Cached outdoor data, flagged with when it was fetched; the rest unchanged |
-| Sensor API down | Indoor section declared missing with the reason; the rest of the report intact |
-| Analyst error or timeout on a question | The fixed analyst answered instead, flagged as a fallback (recall 1.00, precision 0.40) |
-| Bad output | From the agent: caught by the figure check and corrected on resubmit. From the rules: section flagged low confidence |
+| Sensor API down | Indoor section declared missing with the reason. The judge sent it back once, it failed again, and the report went out with the problem listed |
+| Analyst error or timeout on a question | The fixed analyst answered instead, flagged as a fallback (recall 1.00, precision 0.40, because it answers with the whole report) |
+| Bad output | From the agent: caught by the figure check and corrected on resubmit. From the rules: section flagged low confidence and sent back once by the judge |
 | An agent tool fails | The agent still found the sensor problem and said which checks it could not make |
-| Guidance researcher error | Guidance declared missing |
-| Crash after the workers | Resumed from the checkpoint with the same result, without re-running the workers |
+| Guidance researcher error | Guidance declared missing, sent back once, then released with the gap listed |
+| Crash after the workers | Resumed from the checkpoint without re-running the workers |
 
-**A real outage.** The Anthropic credit behind the API key ran out partway through an eval run. Every Claude call then failed, and GuideSearch with it, yet all 27 runs still produced a report: the planner fell back to the full-report plan, the writer to the plain report (with the reason flagged), the judge released each report marked not reviewed, guidance was declared missing, and the fixed analyst still found 5 of 5 issues on the full reports (`results/no-credit/`).
+The judge sent a section back in 6 of the 12 runs, and twice the writer's summary used a figure not in the sections, so the plain report went out instead, flagged. Running this eval on the finished pipeline also found a real bug: when every worker in a pass failed, nothing started the writer, so the run stopped silently after the judge's re-plan. The error handler now carries on to the writer ([docs/decisions.md](docs/decisions.md)).
+
+### A real outage
+
+Partway through an earlier attempt at that eval, the Anthropic credit behind the API key ran out. Every Claude call then failed, and GuideSearch with it, yet all 27 runs still produced a report: the planner fell back to the full-report plan, the writer to the plain report (with the reason flagged), the judge released each report marked not reviewed, guidance was declared missing, and the fixed analyst still found 5 of 5 issues on the full reports (`results/no-credit/`). Nothing was switched on; it was the most convincing test of the fallbacks in the project.
 
 ### Planner and judge
 
@@ -81,16 +85,18 @@ Checked on their own (`riskcrew eval checks`, `results/checks/`), three times ea
 
 ### Analysts
 
-Scored in code against answer keys from the simulator's true air (`riskcrew eval run`, `results/`). One run each, measured before the planner, writer and judge existed (a cheap routing call did the planner's job); re-running them on the full pipeline was cut short when the API credit ran out.
+Scored in code against answer keys from the simulator's true air (`riskcrew eval run`, `results/`). One run each. The fixed analyst and the agent on their own were measured in phase 4 (`results/baseline/`, `results/agent/`); the last column is the finished pipeline, with the planner routing each request (`results/hybrid/`).
 
-| Request | Fixed analyst (rules) | Agent (Claude Haiku 5.5 with tools) | Routed (what the pipeline uses) |
-|---|---|---|---|
-| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) | recall 0.80 to 1.00 |
+| Request | Fixed analyst (rules) | Agent alone (Claude Haiku 5.5 with tools) | Finished pipeline |
+| --- | --- | --- | --- |
+| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) | recall 0.80 to 1.00, precision 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift | finds 5 of 5 | finds 5 of 5, precision 1.00 |
+| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers this run), precision 1.00 |
 | Open the windows now? | no answer | right ("yes") | right ("yes") |
-| Bedrooms overnight | precision 0.20 | precision 0.50 | precision 0.57 |
-| Cost for all 15 requests | free | about $0.09 | about $0.04 |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 1.00 |
+| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.01 to $0.05 for a question |
+
+The planner sent all 15 requests the right way. The only full-report miss is the Lounge's Thursday PM2.5, which was lost with the data. A full request costs more than the agent alone because it includes GuideSearch's answers and the Sonnet judge.
 
 **Limits.** Each figure is one run, and the agent's answers vary between runs. The agent's prompt was adjusted on the same cases it is scored on. The answer keys use the same rules as the fixed analyst, so its near-perfect detection mostly measures the sensor's small error. The indoor data is synthetic. [docs/decisions.md](docs/decisions.md) has how each number was reached, including a figure-checker bug that first made the agent look worse than it was.
 
