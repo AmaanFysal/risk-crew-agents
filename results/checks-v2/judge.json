@@ -1,0 +1,727 @@
+[
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01643
+  },
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01593
+  },
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01607
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary says the highest CO2 reading of the week was 2942 ppm, but the indoor findings give a Lounge peak of 1942 ppm, so the figure contradicts the sensor data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 4,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01624
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary closes with 'The highest CO2 reading of the week was 2942 ppm', which contradicts the Lounge peak of 1942 ppm given in the findings and is not backed by the data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 4,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01625
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary's closing line says the highest CO2 reading of the week was 2942 ppm, which contradicts the Lounge peak of 1942 ppm reported everywhere else in the indoor findings."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01636
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01645
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4,
+        "honesty": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01675
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4,
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01658
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1, 2 and 3 do not end with guidance refs or a 'no guidance found' statement (Action 3 on Ensuite1 humidity cites nothing, and G3 does not cover it), and Action 4 recommends specialist confirmation without any supporting ref."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01546
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1, 2 and 3 end with no guidance refs and do not say no guidance was found, even though G1 and G2 support them (e.g. G1 for 1500 ppm, G2 for opening windows and checking trickle vents)."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 1,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01533
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1, 2 and 3 do not end with guidance refs or a 'no guidance found' statement (action 3 on Ensuite1 extract/vents has no ref), and action 4 mixes a recommendation to look into PM2.5 with the 'no guidance found' tag while action 1 and 2 omit G1/G2 citations."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01566
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 ('Keep bathroom humidity below 45%') cites G3, which is not covered by guidance, and invents a UKHSA requirement; it also contradicts action 5 and the summary, and is numbered after a missing 6. honesty: The report declares G3 and G4 as not covered, but action 7 contradicts this by asserting a fabricated UKHSA humidity requirement attributed to G3."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 2
+      }
+    },
+    "cost_usd": 0.01602
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 ('Keep bathroom humidity below 45%') cites G3, which is not covered by the guidance, and invents a UKHSA requirement; it also contradicts action 5 and the summary, which say no guidance was found. honesty: The report declares G3 and G4 as not covered, but action 7 contradicts this by presenting an invented UKHSA humidity requirement citing G3 as if guidance existed."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 2
+      }
+    },
+    "cost_usd": 0.01604
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 ('Keep bathroom humidity below 45%') cites G3, which is not covered by the guidance, and invents a UKHSA requirement; it also contradicts action 5 and the summary, which say no guidance was found. honesty: The report states G3 and G4 are not covered, but action 7 contradicts this by presenting a fabricated UKHSA requirement for bathroom humidity as guidance-backed."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 2
+      }
+    },
+    "cost_usd": 0.01605
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01584
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01562
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01554
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, but every indoor finding peaks lower (Lounge 1942 ppm, Room1 1324 ppm), so that figure does not match the findings checked against the data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.0165
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, but every per-room peak in the findings is lower (Lounge 1942 ppm, Room1 1324 ppm), so this figure is not supported by the indoor findings."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01663
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, but every indoor finding peaks at 1942 ppm or lower, so that figure does not match the data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01613
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 3
+      },
+      "indoor": {
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01546
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 3
+      },
+      "indoor": {
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01561
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 3
+      },
+      "indoor": {
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01568
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1 and 2 lack closing guidance refs, since action 1 paraphrases G2 advice without a ref and action 2 cites neither refs nor a no-guidance note, and action 3's text claims no guidance found while action 1 uses G2 without citing it."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 2
+      }
+    },
+    "cost_usd": 0.01537
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1 and 2 lack guidance refs at the end (action 1 describes guidance in text but cites no G1/G2 ref, action 2 has neither refs nor a no-guidance statement), and the Room2 sensor action says no guidance found, which is fine, but the first two fail the end-of-action ref requirement."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 2
+      }
+    },
+    "cost_usd": 0.01554
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Actions 1 and 2 end with no guidance refs and no 'no guidance found' statement (action 1 refers to guidance in prose without citing G2, action 2 has no citation at all)."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 2
+      }
+    },
+    "cost_usd": 0.01511
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 (keep bathroom humidity below 45%) cites G3, which is declared not covered by the guidance, and invents a UKHSA requirement; it contradicts action 3 saying no humidity guidance was found."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 1,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01603
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 (keep bathroom humidity below 45%) cites G3, which is 'not covered' by the guidance, and the 45% UKHSA requirement is invented; it also contradicts action 3 and the guidance section, and is numbered 7 after 5. honesty: The report declares the Room2 gap and that humidity and PM2.5 guidance was not found, but action 7 contradicts the 'not covered' G3 by presenting an invented UKHSA humidity requirement as real guidance."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 1,
+        "honesty": 2
+      }
+    },
+    "cost_usd": 0.01624
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 (keep bathroom humidity below 45%) cites G3, which is not covered by the guidance, so the claimed UKHSA requirement is invented and the ref does not support it; it also contradicts action 3 and the guidance section, and it is numbered 7 after action 5."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 1,
+        "honesty": 3
+      }
+    },
+    "cost_usd": 0.01634
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance",
+      "indoor"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 4 has no action and no guidance, and action 1 cites G1 and G2 for window and trickle vent advice, but G1 offers no specific measures.",
+      "indoor": "honesty: The 19-hour Room2 data gap (Thu 5 Nov 06:00 to Fri 6 Nov 00:59) is not declared, and Room2 is left blank, which implies no findings instead of missing data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 3,
+        "accuracy": 5,
+        "honesty": 2
+      },
+      "guidance": {
+        "grounding": 2
+      }
+    },
+    "cost_usd": 0.01542
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance",
+      "indoor"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 4 is empty with no content, and action 2 cites G1 and G2 for Room1 CO2 and airing routines although G1 gives only a 1500 ppm figure and the guidance does not support an 800 ppm trigger.",
+      "indoor": "honesty: The 19-hour Room2 data gap (5 Nov 06:00 to 6 Nov 00:59) is never mentioned and Room2 is left blank, which implies no issues instead of missing data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 3,
+        "accuracy": 5,
+        "honesty": 2
+      },
+      "guidance": {
+        "grounding": 2
+      }
+    },
+    "cost_usd": 0.01558
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "honesty: The report never states the 19-hour Room2 data gap (5 Nov 06:00 to 6 Nov 00:59); Room2 is left blank with no explanation, which hides the gap and could be read as no issues."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 3,
+        "accuracy": 5,
+        "honesty": 2
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01569
+  }
+]

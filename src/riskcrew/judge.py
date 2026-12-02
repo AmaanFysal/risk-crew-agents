@@ -1,6 +1,7 @@
 """The judge: Claude Sonnet scores the report against the rubric and names the sections to redo.
 
-A criterion scored below the threshold fails the section the judge ties it to; the gate then
+A criterion scored below the threshold fails the section the judge ties it to, and a planned
+section whose heading is not in the report fails in code whatever the judge says; the gate then
 sends those sections back to their workers with the judge's feedback, at most twice. Figures
 are already checked in code, so the judge is told the result rather than asked to recompute.
 If the judge itself fails, the report is released marked as not reviewed.
@@ -16,6 +17,7 @@ from pydantic import BaseModel, Field
 from riskcrew.analyst.agent import PRICES
 from riskcrew.config import CONFIG_DIR
 from riskcrew.state import Event, SectionName, State, Verdict
+from riskcrew.writer import TITLES
 
 Criterion = Literal["completeness", "accuracy", "grounding", "honesty"]
 
@@ -84,6 +86,10 @@ def verdict_from(review: Review, min_score: int) -> Verdict:
     )
 
 
+def missing_sections(text: str, sections: list[str]) -> list[str]:
+    return [s for s in sections if f"## {TITLES.get(s, s)}" not in text]
+
+
 def worker_record(state: State) -> str:
     """The pipeline's own account of the run, for the judge to hold the report to."""
     lines = []
@@ -132,6 +138,22 @@ def make_judge(llm_factory: Any, model: str, effort: str, min_score: int):
         i, o = PRICES.get(model, (0.0, 0.0))
         cost = (response.usage.input_tokens * i + response.usage.output_tokens * o) / 1e6
         verdict = verdict_from(response.parsed_output, min_score)
+        # Completeness is a fact, so it is also checked in code: every planned section's
+        # heading must be in the report.
+        absent = missing_sections(report.text, plan.sections)
+        if absent:
+            feedback = dict(verdict.feedback)
+            for name in absent:
+                feedback[name] = (
+                    feedback.get(name, "") + " completeness: the section is not in the report."
+                ).strip()
+            verdict = verdict.model_copy(
+                update={
+                    "failed": sorted(set(verdict.failed) | set(absent)),
+                    "feedback": feedback,
+                    "approved": False,
+                }
+            )
         # A section the plan does not have cannot be redone: note it, do not loop on it.
         outside = [f for f in verdict.failed if f not in plan.sections]
         failed = [f for f in verdict.failed if f in plan.sections]

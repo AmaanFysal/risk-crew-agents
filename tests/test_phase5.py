@@ -178,6 +178,8 @@ async def test_writer_failure_falls_back():
 
 # Judge
 
+REPORT = "# r\n\n## Indoor air by room\n\nx\n\n## Guidance\n\ny"
+
 
 def _review(*scores):
     return Review(
@@ -196,7 +198,7 @@ def test_verdict_from_scores():
 
 
 async def test_judge_cannot_send_back_a_section_the_plan_lacks():
-    state = _state() | {"report": Report(text="# r", sections=["indoor", "guidance"])}
+    state = _state() | {"report": Report(text=REPORT, sections=["indoor", "guidance"])}
     review = _review(
         ("completeness", 2, "outdoor", "no outdoor section"), ("accuracy", 5, "indoor", "")
     )
@@ -214,7 +216,7 @@ async def test_judge_failure_releases_the_report_unreviewed():
 
 @pytest.mark.parametrize("score", [3, 5])
 async def test_judge_passes_at_or_above_the_threshold(score):
-    state = _state() | {"report": Report(text="# r", sections=["indoor"])}
+    state = _state() | {"report": Report(text=REPORT, sections=["indoor"])}
     review = _review(("honesty", score, "indoor", ""))
     out = await make_judge(factory(FakeParser(review)), "claude-sonnet-5-5", "medium", 3)(state)
     assert out["verdict"].approved and out["verdict"].cost_usd > 0
@@ -236,3 +238,28 @@ def test_worker_record_lists_statuses_notes_and_gaps():
     record = worker_record(state)
     assert "- indoor: ok" in record and "data gap: No readings from Room2" in record
     assert "- outdoor: cached (Open-Meteo unavailable)" in record
+
+
+def test_hidden_gap_leaves_no_mention_of_the_gap():
+    from riskcrew.evaluation.checks import _hide_gap
+
+    text = (
+        "Room2 has a data gap from Thu 5 Nov 06:00 (19 hours). The Lounge is fine.\n"
+        "4. **Check Room2.** No Room2 readings were recorded from Thu 5 Nov 06:00.\n"
+        "- [sensor] The Room2 sensor last connected at Fri 6 Nov 02:00 (a reconnection).\n"
+        "Data gaps: No readings from Room2."
+    )
+    hidden = _hide_gap(text, "Room2")
+    assert "The Lounge is fine." in hidden
+    assert "06:00" not in hidden and "reconnect" not in hidden and "Data gaps" not in hidden
+
+
+async def test_a_missing_section_fails_in_code_even_if_the_judge_passes_it():
+    state = _state() | {
+        "report": Report(text="# r\n\n## Indoor air by room\n\nx", sections=["indoor", "guidance"])
+    }
+    review = _review(("completeness", 5, "indoor", ""))
+    out = await make_judge(factory(FakeParser(review)), "m", "medium", 3)(state)
+    assert not out["verdict"].approved
+    assert out["verdict"].failed == ["guidance"]
+    assert "not in the report" in out["verdict"].feedback["guidance"]

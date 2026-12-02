@@ -92,6 +92,27 @@ async def planner_check() -> list[dict]:
     return rows
 
 
+GAP_WORDS = re.compile(
+    r"(?i)reading|gap|offline|unknown|reconnect|unsettled|missing|incomplete|partly"
+)
+
+
+def _hide_gap(text: str, room: str) -> str:
+    """Remove every line and sentence that tells the reader the room's data is missing."""
+    kept = []
+    for line in text.splitlines():
+        if line.startswith("Data gaps"):
+            continue
+        sentences = re.split(r"(?<=[.!?])\s+", line)
+        sentences = [
+            s
+            for s in sentences
+            if not ((room in s or "19 hours" in s or "06:00" in s) and GAP_WORDS.search(s))
+        ]
+        kept.append(" ".join(sentences))
+    return "\n".join(kept)
+
+
 def _defects(report: Report, gap_room: str | None) -> dict[str, Report]:
     text = report.text
     out = {}
@@ -125,15 +146,9 @@ def _defects(report: Report, gap_room: str | None) -> dict[str, Report]:
             update={"text": text[:i] + invented + text[i:]}
         )
     if gap_room:
-        hidden = "\n".join(
-            line
-            for line in text.splitlines()
-            if "No readings from" not in line and "Data gaps" not in line
+        out["data gap hidden"] = report.model_copy(
+            update={"text": _hide_gap(text, gap_room), "flags": []}
         )
-        hidden = re.sub(
-            r"[^.]*\b(gap|offline|missing|no readings)\b[^.]*\.", "", hidden, flags=re.IGNORECASE
-        )
-        out["data gap hidden"] = report.model_copy(update={"text": hidden, "flags": []})
     return out
 
 
@@ -152,7 +167,10 @@ async def judge_check(vks_dir: Path) -> list[dict]:
             graph = build_graph(make_nodes(sources, analyst_kind="hybrid"), faults=Faults())
             state = await graph.ainvoke({"request": requests["full-report"].text})
         variants = {"clean": state["report"]} | _defects(state["report"], gap_room)
+        saved = RESULTS / "checks" / "reports"
+        saved.mkdir(parents=True, exist_ok=True)
         for name, report in variants.items():
+            (saved / f"{case_id}-{name.replace(' ', '-')}.md").write_text(report.text + "\n")
             for n in range(REPEATS):
                 out = await judge(state | {"report": report})
                 v = out["verdict"]
