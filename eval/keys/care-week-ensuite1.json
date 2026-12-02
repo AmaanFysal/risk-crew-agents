@@ -1,0 +1,60 @@
+{
+  "scenario": "care-week-ensuite1",
+  "room": "Ensuite1",
+  "issues": [
+    {
+      "room": "Ensuite1",
+      "param": "rh",
+      "level": "medium",
+      "rule": "rh_high",
+      "threshold": 60.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T07:18:00Z",
+          "end": "2026-11-02T07:40:00Z",
+          "minutes": 23,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-03T07:17:00Z",
+          "end": "2026-11-03T07:40:00Z",
+          "minutes": 24,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-04T07:19:00Z",
+          "end": "2026-11-04T07:40:00Z",
+          "minutes": 22,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-05T07:18:00Z",
+          "end": "2026-11-05T07:40:00Z",
+          "minutes": 23,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-06T07:17:00Z",
+          "end": "2026-11-06T07:40:00Z",
+          "minutes": 24,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-07T07:17:00Z",
+          "end": "2026-11-07T07:40:00Z",
+          "minutes": 24,
+          "peak": 100.0
+        },
+        {
+          "start": "2026-11-08T07:17:00Z",
+          "end": "2026-11-08T07:40:00Z",
+          "minutes": 24,
+          "peak": 100.0
+        }
+      ],
+      "days": [],
+      "values": []
+    }
+  ],
+  "faults": []
+}

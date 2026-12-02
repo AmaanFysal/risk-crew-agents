@@ -1,0 +1,73 @@
+{
+  "scenario": "care-week-room1-outliers",
+  "room": "Room1",
+  "issues": [
+    {
+      "room": "Room1",
+      "param": "co2",
+      "level": "medium",
+      "rule": "co2_elevated",
+      "threshold": 800.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T02:24:00Z",
+          "end": "2026-11-02T07:56:00Z",
+          "minutes": 333,
+          "peak": 1117.99
+        },
+        {
+          "start": "2026-11-02T22:38:00Z",
+          "end": "2026-11-03T07:55:00Z",
+          "minutes": 558,
+          "peak": 1092.77
+        },
+        {
+          "start": "2026-11-03T22:23:00Z",
+          "end": "2026-11-04T07:59:00Z",
+          "minutes": 577,
+          "peak": 1270.32
+        },
+        {
+          "start": "2026-11-04T22:34:00Z",
+          "end": "2026-11-05T07:54:00Z",
+          "minutes": 561,
+          "peak": 1170.5
+        },
+        {
+          "start": "2026-11-05T22:26:00Z",
+          "end": "2026-11-06T07:53:00Z",
+          "minutes": 568,
+          "peak": 1175.34
+        },
+        {
+          "start": "2026-11-06T22:38:00Z",
+          "end": "2026-11-07T07:55:00Z",
+          "minutes": 558,
+          "peak": 1186.52
+        },
+        {
+          "start": "2026-11-07T22:20:00Z",
+          "end": "2026-11-08T07:59:00Z",
+          "minutes": 580,
+          "peak": 1202.62
+        },
+        {
+          "start": "2026-11-08T22:30:00Z",
+          "end": "2026-11-09T00:00:00Z",
+          "minutes": 91,
+          "peak": 948.65
+        }
+      ],
+      "days": [],
+      "values": []
+    }
+  ],
+  "faults": [
+    {
+      "kind": "outliers",
+      "start": null,
+      "end": null,
+      "lost": null
+    }
+  ]
+}

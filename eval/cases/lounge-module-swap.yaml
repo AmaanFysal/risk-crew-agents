@@ -1,0 +1,3 @@
+# The Lounge sensor power-cycled and both modules swapped, warm-up on.
+id: lounge-module-swap
+scenarios: [care-week-lounge-module-swap, care-week-room1, care-week-room2, care-week-ensuite1]

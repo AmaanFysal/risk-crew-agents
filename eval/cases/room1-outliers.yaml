@@ -1,0 +1,3 @@
+# Room 1's sensor throwing outliers.
+id: room1-outliers
+scenarios: [care-week-lounge, care-week-room1-outliers, care-week-room2, care-week-ensuite1]

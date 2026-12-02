@@ -1,0 +1,140 @@
+{
+  "scenario": "care-week-lounge-module-swap",
+  "room": "Lounge",
+  "issues": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "level": "high",
+      "rule": "co2_high",
+      "threshold": 1500.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T12:55:00Z",
+          "end": "2026-11-02T13:42:00Z",
+          "minutes": 48,
+          "peak": 1879.57
+        },
+        {
+          "start": "2026-11-03T13:02:00Z",
+          "end": "2026-11-03T13:39:00Z",
+          "minutes": 38,
+          "peak": 1766.31
+        },
+        {
+          "start": "2026-11-04T12:57:00Z",
+          "end": "2026-11-04T13:41:00Z",
+          "minutes": 45,
+          "peak": 1832.76
+        },
+        {
+          "start": "2026-11-05T13:06:00Z",
+          "end": "2026-11-05T13:37:00Z",
+          "minutes": 32,
+          "peak": 1718.86
+        },
+        {
+          "start": "2026-11-06T13:06:00Z",
+          "end": "2026-11-06T13:37:00Z",
+          "minutes": 32,
+          "peak": 1715.51
+        },
+        {
+          "start": "2026-11-07T13:10:00Z",
+          "end": "2026-11-07T13:35:00Z",
+          "minutes": 26,
+          "peak": 1665.98
+        },
+        {
+          "start": "2026-11-08T13:02:00Z",
+          "end": "2026-11-08T13:39:00Z",
+          "minutes": 38,
+          "peak": 1762.44
+        }
+      ],
+      "days": [],
+      "values": []
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "level": "medium",
+      "rule": "co2_elevated",
+      "threshold": 800.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T17:41:00Z",
+          "end": "2026-11-02T19:08:00Z",
+          "minutes": 88,
+          "peak": 971.03
+        },
+        {
+          "start": "2026-11-03T17:47:00Z",
+          "end": "2026-11-03T19:01:00Z",
+          "minutes": 75,
+          "peak": 909.15
+        },
+        {
+          "start": "2026-11-04T17:47:00Z",
+          "end": "2026-11-04T19:03:00Z",
+          "minutes": 77,
+          "peak": 910.17
+        },
+        {
+          "start": "2026-11-05T17:55:00Z",
+          "end": "2026-11-05T18:56:00Z",
+          "minutes": 62,
+          "peak": 885.42
+        },
+        {
+          "start": "2026-11-07T17:44:00Z",
+          "end": "2026-11-07T19:05:00Z",
+          "minutes": 82,
+          "peak": 952.8
+        },
+        {
+          "start": "2026-11-08T17:53:00Z",
+          "end": "2026-11-08T18:56:00Z",
+          "minutes": 64,
+          "peak": 873.1
+        }
+      ],
+      "days": [],
+      "values": []
+    },
+    {
+      "room": "Lounge",
+      "param": "pm25",
+      "level": "medium",
+      "rule": "pm25_daily",
+      "threshold": 15.0,
+      "episodes": [],
+      "days": [
+        "2026-11-05"
+      ],
+      "values": [
+        28.6
+      ]
+    }
+  ],
+  "faults": [
+    {
+      "kind": "power",
+      "start": "2026-11-04T10:00:00Z",
+      "end": "2026-11-04T10:15:00Z",
+      "lost": null
+    },
+    {
+      "kind": "module-swap",
+      "start": "2026-11-04T14:00:00Z",
+      "end": null,
+      "lost": null
+    },
+    {
+      "kind": "module-swap",
+      "start": "2026-11-04T14:30:00Z",
+      "end": null,
+      "lost": null
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "scenario": "care-week-lounge",
+  "room": "Lounge",
+  "issues": [
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "level": "high",
+      "rule": "co2_high",
+      "threshold": 1500.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T12:56:00Z",
+          "end": "2026-11-02T13:40:00Z",
+          "minutes": 45,
+          "peak": 1843.57
+        },
+        {
+          "start": "2026-11-03T13:04:00Z",
+          "end": "2026-11-03T13:38:00Z",
+          "minutes": 35,
+          "peak": 1736.95
+        },
+        {
+          "start": "2026-11-04T12:52:00Z",
+          "end": "2026-11-04T13:42:00Z",
+          "minutes": 51,
+          "peak": 1891.44
+        },
+        {
+          "start": "2026-11-05T12:50:00Z",
+          "end": "2026-11-05T13:44:00Z",
+          "minutes": 55,
+          "peak": 1970.35
+        },
+        {
+          "start": "2026-11-06T13:04:00Z",
+          "end": "2026-11-06T13:37:00Z",
+          "minutes": 34,
+          "peak": 1729.27
+        },
+        {
+          "start": "2026-11-07T13:04:00Z",
+          "end": "2026-11-07T13:38:00Z",
+          "minutes": 35,
+          "peak": 1733.97
+        },
+        {
+          "start": "2026-11-08T12:56:00Z",
+          "end": "2026-11-08T13:41:00Z",
+          "minutes": 46,
+          "peak": 1858.25
+        }
+      ],
+      "days": [],
+      "values": []
+    },
+    {
+      "room": "Lounge",
+      "param": "co2",
+      "level": "medium",
+      "rule": "co2_elevated",
+      "threshold": 800.0,
+      "episodes": [
+        {
+          "start": "2026-11-02T17:48:00Z",
+          "end": "2026-11-02T19:04:00Z",
+          "minutes": 77,
+          "peak": 923.8
+        },
+        {
+          "start": "2026-11-03T17:49:00Z",
+          "end": "2026-11-03T19:02:00Z",
+          "minutes": 74,
+          "peak": 902.07
+        },
+        {
+          "start": "2026-11-04T17:49:00Z",
+          "end": "2026-11-04T19:03:00Z",
+          "minutes": 75,
+          "peak": 903.21
+        },
+        {
+          "start": "2026-11-05T17:48:00Z",
+          "end": "2026-11-05T19:07:00Z",
+          "minutes": 80,
+          "peak": 922.1
+        },
+        {
+          "start": "2026-11-06T17:44:00Z",
+          "end": "2026-11-06T19:07:00Z",
+          "minutes": 84,
+          "peak": 968.65
+        },
+        {
+          "start": "2026-11-07T17:47:00Z",
+          "end": "2026-11-07T19:00:00Z",
+          "minutes": 74,
+          "peak": 886.79
+        },
+        {
+          "start": "2026-11-08T17:42:00Z",
+          "end": "2026-11-08T19:12:00Z",
+          "minutes": 91,
+          "peak": 979.34
+        }
+      ],
+      "days": [],
+      "values": []
+    },
+    {
+      "room": "Lounge",
+      "param": "pm25",
+      "level": "medium",
+      "rule": "pm25_daily",
+      "threshold": 15.0,
+      "episodes": [],
+      "days": [
+        "2026-11-05"
+      ],
+      "values": [
+        30.6
+      ]
+    }
+  ],
+  "faults": []
+}

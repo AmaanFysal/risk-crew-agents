@@ -1,0 +1,3 @@
+# Four healthy rooms for the week.
+id: clean
+scenarios: [care-week-lounge, care-week-room1, care-week-room2, care-week-ensuite1]

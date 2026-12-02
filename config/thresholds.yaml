@@ -1,4 +1,4 @@
-# Thresholds the analyst's tools apply. Every value names its source.
+# Thresholds the analysis applies. Every value names its source.
 co2_ppm:
   well_ventilated: {value: 800, source: "HSE, Ventilation: using CO2 monitors"}
   poor_ventilation: {value: 1500, source: "HSE, Ventilation: using CO2 monitors"}

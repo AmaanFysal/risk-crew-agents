@@ -1,0 +1,16 @@
+{
+  "scenario": "care-week-room2-offline",
+  "room": "Room2",
+  "issues": [],
+  "faults": [
+    {
+      "kind": "offline",
+      "start": "2026-11-05T06:00:00Z",
+      "end": "2026-11-06T02:00:00Z",
+      "lost": [
+        "2026-11-05T06:00:00Z",
+        "2026-11-06T01:00:00Z"
+      ]
+    }
+  ]
+}
