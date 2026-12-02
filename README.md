@@ -51,7 +51,7 @@ The second report uses the cached outdoor data and says when it was fetched, and
 | `researcher` | `error`, `timeout` | Guidance declared missing |
 | `writer` | `crash` | The run dies after the workers; resume it with the command it prints |
 
-`uv run riskcrew eval faults --vks-dir <simulator checkout>` runs every fault on its own and writes `results/faults/summary.md`: all 12 runs produce a report and recover as above. Without the simulator, `--stub` runs the same faults on stub nodes.
+`uv run riskcrew eval faults --vks-dir <simulator checkout>` runs every fault on its own and writes `results/faults/summary.md`: all 12 runs produce a report and recover as above. Without the simulator, `--stub` shows the retries, the declared gaps and crash and resume on stub nodes; the stubs have no fallbacks, so a failed outdoor section is declared missing rather than cached.
 
 Resume a run that stopped part way, from its last checkpoint:
 
