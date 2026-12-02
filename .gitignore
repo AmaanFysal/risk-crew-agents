@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+
+# Run state and caches written at runtime
+.checkpoints/
+.cache/
+runs/

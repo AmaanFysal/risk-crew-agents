@@ -1,0 +1,256 @@
+# RiskCrew plan
+
+Status: draft, 2026-12-02. Nothing built yet.
+
+## Goal
+
+A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home, where:
+
+- the data analyst is a tool-using agent that investigates sensor data and separates real air problems from sensor faults;
+- every figure in the report comes from code, never from the model;
+- any worker can be made to fail, and the report still comes out, with the gap declared;
+- every claim above is measured against a known answer key.
+
+The repo should show four things: orchestration of LLM steps with tools and state, recovery from failure as a designed feature, judgement about where an agent earns its cost (measured against a fixed baseline), and evaluation against ground truth, including a check of the judge itself.
+
+## Architecture
+
+```
+request -> planner -> [ data analyst (agent) | guidance researcher (agent) | outdoor data ] -> merge -> writer -> judge
+                ^                                                                                          |
+                +----------------- reject with feedback: re-run failed sections only (max 2) -------------+
+```
+
+| Node | Kind | Model | Job |
+|---|---|---|---|
+| Planner | LLM, structured output | Haiku 5.5 | Turn the request into a plan: rooms, period, parameters, sections, which workers run. On re-plan, read the judge's feedback and pick sections to redo |
+| Data analyst | Agent (tool loop) | Haiku 5.5 | Investigate the sensor data with tools and return findings with evidence |
+| Guidance researcher | Agent (tool loop) | Haiku 5.5 | Ask GuideSearch one or more questions per finding, decide when it has enough, declare gaps |
+| Outdoor data | Code | none | Fetch Open-Meteo air quality and weather for the period, with cache |
+| Merge | Code | none | Collect section results and their status into one state object |
+| Writer | LLM | Haiku 5.5 | Write the report from findings, guidance and outdoor data. No new figures |
+| Judge | LLM, structured output | Sonnet 5.5 | Score the report against the rubric, per section, with feedback |
+| Figure check | Code | none | Check every number in the report against tool outputs (runs before the judge) |
+
+The judge uses a different model from the writer, as in GuideSearch. Models are set per node in `config/models.yaml`, so any node can be switched without code changes.
+
+### Model choice and cost
+
+Prices per million tokens (input / output): Haiku 5.5 $0.10 / $0.50 (prompts up to 100K tokens; $0.50 / $2.50 above), Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20.
+
+- Haiku 5.5 is the default for every node except the judge. It is 20 times cheaper than Sonnet 5.5.
+- The judge runs on Sonnet 5.5: a stronger model checking a cheaper one, and not the same model marking its own work.
+- The analyst keeps each request under 100K tokens (aggregated tool results, step cap), so Haiku stays on its lower price.
+- Prompt caching on the fixed system prompt and tool definitions for every tool loop.
+- Evaluation runs that do not need a live trace go through the Message Batches API (half price).
+- Effort is set per node in config, starting at `low` for planner and writer and `medium` for the analyst and judge, and raised only where the eval shows a gain.
+
+### Requests the planner must handle
+
+The planner only has a real job if requests vary. The request set:
+
+1. "Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions." (all rooms, all workers)
+2. "Was the dining room well ventilated at lunchtimes this week?" (one room, CO2 only, guidance needed)
+3. "Is it a good day to open the windows in the lounge?" (outdoor data first, indoor current state, no weekly trend)
+4. "Any sensor problems I should know about?" (device health only, no guidance)
+5. "Compare the bedrooms overnight." (several rooms, one time window)
+
+## The data analyst agent
+
+### Tools
+
+All tools are plain Python over the simulator's Kaiterra-compatible API. Tools return aggregates, never raw minute readings: a week is about 10,000 readings per parameter per room, which is too many tokens and invites the model to do arithmetic.
+
+| Tool | Returns |
+|---|---|
+| `list_rooms()` | Rooms, device ids, which parameters each device reports |
+| `summarise(room, param, start, end)` | Mean, median, p95, max, time of max, hours above each threshold, data coverage % |
+| `daily_profile(room, param, start, end)` | Mean by hour of day across the period (shows lunchtime or night patterns) |
+| `find_exceedances(room, param, threshold, min_minutes)` | Episodes above threshold: start, end, peak, duration |
+| `get_window(room, param, start, end, group_by)` | Readings for a short window only (capped at 200 points) |
+| `compare_rooms(param, start, end)` | The `summarise` figures side by side for every room |
+| `device_status(room)` | Module health, last seen, gaps, module swaps, as the server reports them |
+| `outdoor(start, end)` | Outdoor PM2.5, CO2 where available, temperature, humidity for the same period |
+
+Every tool result gets an id (`ev_01`, `ev_02`, ...) and is stored in state.
+
+### Output
+
+```python
+class Finding(BaseModel):
+    room: str
+    param: Literal["co2", "pm25", "pm10", "tvoc", "temp", "rh"]
+    claim: str                    # one sentence, figures allowed only if in evidence
+    evidence: list[str]           # tool result ids the claim rests on
+    cause: Literal["air", "sensor", "unclear"]
+    severity: Literal["high", "medium", "low", "info"]
+    confidence: Literal["high", "medium", "low"]
+
+class AnalystResult(BaseModel):
+    findings: list[Finding]
+    rooms_checked: list[str]
+    data_gaps: list[str]          # declared, not hidden
+    stopped_reason: Literal["done", "budget", "error"]
+```
+
+### Rules in code, not in the prompt
+
+- Budget: at most 20 tool calls and 3 minutes per run. On budget, the agent returns what it has with `stopped_reason="budget"` and the section is flagged.
+- Each finding's figures must appear in the tool results it cites. The figure check rejects any finding that fails, and the analyst gets one re-prompt with the error.
+- Thresholds live in `config/thresholds.yaml`, each with its source. The agent reads them through the tools; it does not pick its own.
+- The agent cannot see the simulator's ground truth side channel. The client strips it.
+
+### Baseline: fixed analyst
+
+Same tools, called in a fixed order by code: `summarise` and `find_exceedances` for every room and parameter, `device_status` for every room, findings built from rules (exceedance means "air", device unhealthy means "sensor"). No LLM. This is what the agent is measured against.
+
+## State and checkpointing
+
+- State is a Pydantic model with one entry per section: `status` (`ok`, `retried`, `fallback`, `cached`, `low_confidence`, `missing`), `content`, `source`, `attempts`, `judge_score`.
+- Sections are separate keys so the planner can re-run one without touching the others.
+- Parallel fan-out uses `Send`; results merge through a reducer keyed by section.
+- Checkpointer: `SqliteSaver` locally. Crash and resume is tested by killing the process mid-run and resuming the thread id.
+- Requires `langgraph>=1.2` for per-node timeouts. Timed nodes must be async.
+
+## Failure handling
+
+A fault config (`config/faults.yaml` or `RISKCREW_FAULTS` env) turns faults on per node.
+
+| Fault | Injected at | Detection | Recovery | In report |
+|---|---|---|---|---|
+| Worker timeout | Any worker | Node `TimeoutPolicy` | `RetryPolicy` with exponential backoff, then fallback | Section from fallback, flagged |
+| Outdoor API error | Open-Meteo client | Exception at node | Last good response from the local cache | "Cached data from <date>" |
+| Sensor API down | Kaiterra client | Exception at node | Retry, then the analyst section is marked missing | Section missing, declared at the top |
+| Tool error inside the agent | One analyst tool | Tool returns an error result | The agent sees the error and works around it or declares the gap | Gap listed in `data_gaps` |
+| Bad output | Analyst, writer | Pydantic validation or figure check fails | Re-prompt once with the error | Corrected, or flagged low confidence |
+| Agent budget hit | Analyst | Step counter | Stop, return partial findings | Flagged as partial |
+| Weak content | Any section | Judge score below threshold | Planner re-runs that section only | Improved section on second pass |
+| Endless loop | Judge loop | Rejection counter | Hard stop after 2 rejections | Released with open issues listed |
+| Crash mid-run | Process | Checkpoint | Resume from the failed node | Same report, no repeated work |
+
+Built in to LangGraph: timeouts, retry with backoff, checkpoint and resume. Written here: fallbacks and cache, re-prompt on validation error, partial-section re-run, loop cap, figure check, fault injection.
+
+## Data
+
+### Indoor: virtual-kaiterra-sensor
+
+Run as a separate process: `pnpm -s vks serve --scenario <id> ... --key demo`. RiskCrew reads it over HTTP like a real Kaiterra installation.
+
+New work in that repo (its own spec-driven change, under its workstream rules): a care home week scenario set, 7 days from Mon 2026-11-02, one scenario per room.
+
+| Room | Planted issue |
+|---|---|
+| Dining room | CO2 above 1,500 ppm at lunch on weekdays (door closed, full occupancy); one long cooking PM2.5 event on Thursday |
+| Lounge | Short PM2.5 spikes during afternoon toast; CO2 fine |
+| Bedroom 1 | Overnight CO2 above 1,000 ppm with door closed |
+| Bedroom 2 | No issue (control room) |
+| Ensuite | Humidity above 70% after showers |
+
+Sensor-fault variants of the same week, using the simulator's existing device events:
+
+- dining room sensor with drift that reads high (a false CO2 problem),
+- bedroom 2 sensor with a dropout day (missing data, must be declared),
+- lounge sensor with a power cycle and module swap mid-week.
+
+Each variant has 3 seeds. The answer key (`eval/cases/*.yaml`) lists for each case the true issues (room, parameter, time window, cause) and the sensor faults, taken from the scenario files and the simulator's ground truth side channel.
+
+### Outdoor: Open-Meteo
+
+Air Quality and Weather APIs, free tier, no key. The report footer credits CAMS and Open-Meteo (CC BY 4.0). Every successful response is cached with its fetch time.
+
+### Guidance: GuideSearch
+
+`POST /ask {"question": ...}` returns `found`, `answer`, `sources`. The researcher's tool is `ask_guidance(question)`. The corpus covers HSE ventilation and CO2 monitors and UKHSA infection control. It has no PM2.5 or humidity guidance; those findings get "no guidance found in the indexed sources", which is the honesty case. Adding the WHO 2021 air quality guidelines to the corpus is a separate decision.
+
+### Thresholds
+
+`config/thresholds.yaml`, each value with its source:
+
+- CO2: 800 ppm and 1,500 ppm (HSE, CO2 monitors page, in the GuideSearch corpus)
+- PM2.5: 15 µg/m³ 24-hour mean (WHO 2021)
+- Relative humidity: 40 to 60% band (source to confirm before use)
+
+## Evaluation
+
+All runs log cost, latency, tool calls and retries per node.
+
+### 1. Agent vs fixed analyst
+
+Run both analysts on every case (clean and sensor-fault variants, 3 seeds each).
+
+| Metric | How |
+|---|---|
+| Issue recall | True issues found, matched on room, parameter and overlapping time window |
+| False alarms | Findings with no matching true issue |
+| Cause accuracy | `air` vs `sensor` correct, especially on the drift and module swap cases |
+| Gaps declared | Missing data cases where the gap is stated |
+| Figure accuracy | Share of figures that pass the figure check (should be 100% after re-prompt) |
+| Cost, latency, tool calls | Per run |
+
+### 1b. Analyst model
+
+The agent analyst on Haiku 5.5 and on Sonnet 5.5, same cases and seeds: the eval 1 metrics plus cost per run. This decides whether Sonnet is worth it for the analyst; Haiku stays unless Sonnet clearly finds more issues or gets the cause right more often.
+
+### 2. Recovery
+
+Each fault in the table, switched on alone, on the clean case, 3 runs each: report produced (yes/no), issue recall compared with no fault, flags correct, extra cost and latency.
+
+### 3. Judge check
+
+Take clean reports and inject known defects: a wrong figure, a missing section, a recommendation with no citation, a data gap removed. Measure how many defects the judge catches and how many clean reports it rejects.
+
+### 4. End to end
+
+The five requests on the clean case: did the planner pick the right rooms, parameters and workers (checked against expected plans written by hand).
+
+## Stack
+
+Python 3.12, uv, `src/riskcrew` package, pytest. LangGraph (>=1.2), langchain-anthropic, Pydantic, pandas, httpx, LangSmith, FastAPI, Streamlit. Claude Haiku 5.5 and Sonnet 5.5. Tests run with a fake LLM and recorded HTTP responses, so CI needs no keys.
+
+## Repo layout
+
+```
+src/riskcrew/
+  graph.py            graph, nodes, policies
+  state.py            state and section models
+  planner.py
+  analyst/            agent.py, baseline.py, tools.py
+  researcher.py
+  outdoor.py
+  writer.py
+  judge.py
+  figure_check.py
+  faults.py
+  clients/            kaiterra.py, open_meteo.py, guidesearch.py
+  api.py              FastAPI: POST /runs, GET /runs/{id}
+app/streamlit_app.py  normal vs fault run side by side
+config/               thresholds.yaml, faults.yaml, rubric.yaml
+eval/                 cases/, run_eval.py, inject_defects.py
+results/              committed eval outputs
+docs/                 plan.md, decisions.md
+tests/
+```
+
+## Phases
+
+Each phase ends with tests passing and a short entry in `docs/decisions.md`.
+
+| # | Phase | Done when |
+|---|---|---|
+| 0 | Care home week scenarios in virtual-kaiterra-sensor | `vks serve` serves 5 rooms for 7 days; clean and 3 fault variants; answer key files exist |
+| 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, fake LLM, CI green |
+| 2 | Clients | Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
+| 3 | Fixed analyst and scoring | Baseline analyst, simple writer, figure check, `run_eval.py` scores issue recall and false alarms. First end-to-end report |
+| 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run and results committed |
+| 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run |
+| 6 | Faults | Every fault in the table injectable from config and recovering as described. Crash and resume test. Eval 2 run |
+| 7 | Interface and write-up | FastAPI, Streamlit side by side, LangSmith trace screenshots, README with results tables and fault instructions |
+
+Phase 3 comes before the agent so there is a working report and a score to beat before any agent code exists.
+
+## Open questions
+
+1. The humidity threshold and its source.
+2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
+3. Whether phase 0 is done in virtual-kaiterra-sensor now or with fixed CSV exports first. The repo's plug-in adapter is on hold, but the scenario format and `serve` already exist.
+4. LangSmith account and project name for traces.
