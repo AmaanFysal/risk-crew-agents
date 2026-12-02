@@ -1,0 +1,15 @@
+| Fault | Request | Report | Indoor | Outdoor | Guidance | Recall | Precision | Time (s) | Cost ($) |
+|---|---|---|---|---|---|---|---|---|---|
+| reference | full-report | yes | ok | ok | missing | 1.00 | 1.00 | 7.2 | 0.0000 |
+| outdoor API error | full-report | yes | ok | cached | missing | 1.00 | 1.00 | 6.7 | 0.0000 |
+| outdoor API timeout | full-report | yes | ok | cached | missing | 1.00 | 1.00 | 21.0 | 0.0000 |
+| sensor API down | full-report | yes | missing | ok | missing | n/a | n/a | 7.1 | 0.0000 |
+| sensor API down, question | lounge-lunch | yes | missing | ok | missing | n/a | n/a | 7.7 | 0.0000 |
+| analyst error, question | lounge-lunch | yes | fallback | ok | missing | 1.00 | 0.40 | 7.5 | 0.0000 |
+| analyst timeout, question | lounge-lunch | yes | ok | ok | missing | 1.00 | 0.40 | 6.1 | 0.0000 |
+| analyst bad output, question | lounge-lunch | yes | low_confidence | ok | missing | 1.00 | 0.40 | 7.1 | 0.0000 |
+| analyst bad output, report | full-report | yes | low_confidence | ok | missing | 1.00 | 1.00 | 7.8 | 0.0000 |
+| agent tool error | sensor-problems | yes | ok | ok | missing | 1.00 | 0.29 | 8.2 | 0.0000 |
+| researcher error | full-report | yes | ok | ok | missing | 1.00 | 1.00 | 4.6 | 0.0000 |
+| crash, then resume | full-report | yes | ok | ok | missing | 1.00 | 1.00 | 7.7 | 0.0000 |
+

@@ -173,7 +173,7 @@ if "runs" in st.session_state:
 st.markdown(
     '<p class="rc-foot">Indoor data: a virtual Kaiterra Sensedge Mini per room (synthetic). '
     "Outdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo; "
-    "weather: Open-Meteo; CC BY 4.0. The guidance section is a placeholder until the "
-    "guidance researcher is built.</p>",
+    "weather: Open-Meteo; CC BY 4.0. Guidance: GuideSearch over HSE, UKHSA and CQC pages "
+    "(needs GuideSearch running on port 8000).</p>",
     unsafe_allow_html=True,
 )

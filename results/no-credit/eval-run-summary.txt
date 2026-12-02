@@ -1,0 +1,27 @@
+| Case | Issues found | Missed | False alarms | Day recall (mean) | Gaps declared | Sensor findings | Time (s) |
+|---|---|---|---|---|---|---|---|
+| clean | 5 of 5 | 0 | 0 | 1.00 | none expected | none | 52.7 |
+| lounge-module-swap | 5 of 5 | 0 | 0 | 0.93 | none expected | Lounge | 38.3 |
+| lounge-offline-lunch | 4 of 5 | 1 | 0 | 0.93 | 1 of 1 | Lounge | 6.9 |
+| room1-outliers | 5 of 5 | 0 | 0 | 1.00 | none expected | none | 7.6 |
+| room2-offline | 5 of 5 | 0 | 0 | 1.00 | 1 of 1 | Room2 | 7.2 |
+| room3-drift | 7 of 7 | 0 | 0 | 0.98 | none expected | none | 7.1 |
+
+| Request | Case | Recall | Precision | Verdict | Missed | Cost ($) | Tools |
+|---|---|---|---|---|---|---|---|
+| full-report | clean | 1.00 | 1.00 | n/a | none | 0.0675 | n/a |
+| full-report | lounge-module-swap | 1.00 | 1.00 | n/a | none | 0.0172 | n/a |
+| full-report | lounge-offline-lunch | 0.80 | 1.00 | n/a | Lounge/pm25/medium | 0.0000 | n/a |
+| full-report | room1-outliers | 1.00 | 1.00 | n/a | none | 0.0000 | n/a |
+| full-report | room2-offline | 1.00 | 1.00 | n/a | none | 0.0000 | n/a |
+| full-report | room3-drift | 1.00 | 1.00 | n/a | none | 0.0000 | n/a |
+| lounge-lunch | clean | 1.00 | 1.00 | n/a | none | 0.0215 | 4 |
+| lounge-lunch | lounge-offline-lunch | 1.00 | 0.67 | n/a | none | 0.0000 | n/a |
+| open-windows | clean | 0.33 | 1.00 | right | Lounge/co2/medium, Lounge/pm25/medium | 0.0477 | 5 |
+| sensor-problems | lounge-module-swap | 1.00 | 0.17 | n/a | none | 0.0000 | n/a |
+| sensor-problems | lounge-offline-lunch | 1.00 | 0.33 | n/a | none | 0.0000 | n/a |
+| sensor-problems | room1-outliers | 0.00 | 0.00 | n/a | Room1 | 0.0000 | n/a |
+| sensor-problems | room2-offline | 1.00 | 0.29 | n/a | none | 0.0000 | n/a |
+| sensor-problems | room3-drift | 0.00 | 0.00 | n/a | Room3 | 0.0000 | n/a |
+| bedrooms-overnight | clean | 1.00 | 0.80 | n/a | none | 0.0124 | 14 |
+

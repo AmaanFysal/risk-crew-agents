@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml)
 
-A LangGraph pipeline that writes a weekly indoor air quality report for a small UK care home, and keeps working when part of it fails. Any worker can be made to time out, error or return bad output; the report still comes out, with the gap or the fallback declared. Questions from the manager ("was the Lounge ventilated at lunch?", "any sensor problems?") go to a Claude agent with tools; the full weekly report comes from fixed rules, because they scored better on it.
+A LangGraph pipeline that writes a weekly indoor air quality report for a small UK care home, and keeps working when part of it fails. Any worker can be made to time out, error or return bad output; the report still comes out, with the gap or the fallback declared. A Claude planner reads the request; questions from the manager ("was the Lounge ventilated at lunch?", "any sensor problems?") go to a Claude agent with tools, while the full weekly report comes from fixed rules, because they scored better on it. A writer adds recommended actions citing UK guidance, and a Claude judge checks the report and sends weak sections back.
 
 <p align="center">
   <img src="docs/images/side-by-side.png" width="860" alt="The same weekly report run twice: normally, and with the outdoor air API failing. The fault run shows the outdoor section as cached, with a flag saying Open-Meteo was unavailable after 3 attempts and when the cached data was fetched.">
@@ -19,21 +19,25 @@ A LangGraph pipeline that writes a weekly indoor air quality report for a small 
 
 ```mermaid
 flowchart LR
-  R[Request] --> P[Planner<br/><i>stub</i>]
+  R[Request] --> P["Planner<br/>Claude Haiku"]
   P --> A["Analyst<br/>rules for the full report,<br/>Claude agent for questions"]
-  P --> G["Guidance researcher<br/><i>placeholder</i>"]
+  P --> G["Guidance researcher<br/>GuideSearch"]
   P --> O["Outdoor data<br/>Open-Meteo"]
   A -. "retries spent" .-> AF[Fixed analyst<br/>fallback]
   O -. "retries spent" .-> OC[Cached outdoor<br/>data]
-  A & G & O & AF & OC --> W[Writer]
-  W --> J[Judge<br/><i>stub</i>]
+  A & G & O & AF & OC --> W["Writer<br/>Claude Haiku"]
+  W --> J["Judge<br/>Claude Sonnet"]
   J --> Q{Gate}
   Q -- "approved, or 2 rejections" --> Out[Report with flags]
   Q -- "rejected: re-run failed sections" --> P
 ```
 
 - **Workers run in parallel** (LangGraph `Send`). Each section is its own key in the state, so one can be re-run without the others.
-- **The analyst agent** is Claude Haiku 5.5 with nine tools over the sensor API and Open-Meteo (summaries, daily profiles, exceedances, device status, outdoor air). Tools return summaries, never raw minute readings, and each result is stored as evidence with an id. A loop in code enforces a budget of 20 tool calls and the figure check. One cheap Haiku call decides whether a request is the full report or a question.
+- **The analyst agent** is Claude Haiku 5.5 with nine tools over the sensor API and Open-Meteo (summaries, daily profiles, exceedances, device status, outdoor air). Tools return summaries, never raw minute readings, and each result is stored as evidence with an id. A loop in code enforces a budget of 20 tool calls and the figure check.
+- **The planner** (Claude Haiku) decides whether the request is the full report or a question, which sections it needs, the rooms and parameters in focus, and what to ask GuideSearch. If it fails, the full-report plan is used.
+- **The guidance researcher** asks [GuideSearch](https://github.com/AmaanFysal/guide-search-rag) (project 01, cited answers over HSE, UKHSA and CQC guidance) the plan's questions and declares what the guidance does not cover.
+- **The writer** (Claude Haiku) adds a summary and recommended actions citing the guidance; any figure not already in the sections, or a failed call, falls back to the plain report, flagged.
+- **The judge** (Claude Sonnet) scores completeness, accuracy, grounding and honesty against the workers' own record of the run and sends sections scoring below 3 back, at most twice; missing sections and figures are checked in code as well. A failed judge releases the report marked not reviewed.
 - **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes.
 - **Checkpoints** go to SQLite; a crashed run resumes with `--resume`.
 
@@ -48,7 +52,7 @@ With LangSmith keys in `.env` (see `.env.example`), every run is traced: the gra
 
 Left: the outdoor API failing. The `outdoor` node runs three times (retries with backoff), then its error handler swaps in the cached data. Right: the agent answering "any sensor problems?", alternating Claude Haiku calls with tool calls.
 
-Not built yet: the planner, the guidance researcher (which will cite UK guidance through [GuideSearch](https://github.com/AmaanFysal/guide-search-rag)) and the LLM judge are placeholders, so the judge-driven re-run loop is tested only with a scripted judge.
+
 
 ## Results
 
@@ -66,9 +70,18 @@ Each fault switched on alone, end to end on the simulator (`riskcrew eval faults
 | Guidance researcher error | Guidance declared missing |
 | Crash after the workers | Resumed from the checkpoint with the same result, without re-running the workers |
 
+**A real outage.** The Anthropic credit behind the API key ran out partway through an eval run. Every Claude call then failed, and GuideSearch with it, yet all 27 runs still produced a report: the planner fell back to the full-report plan, the writer to the plain report (with the reason flagged), the judge released each report marked not reviewed, guidance was declared missing, and the fixed analyst still found 5 of 5 issues on the full reports (`results/no-credit/`).
+
+### Planner and judge
+
+Checked on their own (`riskcrew eval checks`, `results/checks/`), three times each:
+
+- **Planner**: full report or question, sections and rooms right for all five eval requests, 15 of 15.
+- **Judge**: real reports from the pipeline, as they are and with one planted defect each (a contradicted figure, a section removed, actions stripped of their guidance, invented guidance, a hidden data gap). It approved all 6 clean reports and rejected all 27 defective ones, sending back the right section each time. This took three rounds: the first judge passed uncited actions and could not see a hidden gap, and a later one passed a report with a section cut; the fixes (a citation rule, the workers' record, a completeness check in code) and the earlier runs are in [docs/decisions.md](docs/decisions.md).
+
 ### Analysts
 
-Scored in code against answer keys from the simulator's true air (`riskcrew eval run`, `results/`). One run each.
+Scored in code against answer keys from the simulator's true air (`riskcrew eval run`, `results/`). One run each, measured before the planner, writer and judge existed (a cheap routing call did the planner's job); re-running them on the full pipeline was cut short when the API credit ran out.
 
 | Request | Fixed analyst (rules) | Agent (Claude Haiku 5.5 with tools) | Routed (what the pipeline uses) |
 |---|---|---|---|
@@ -83,7 +96,7 @@ Scored in code against answer keys from the simulator's true air (`riskcrew eval
 
 ## Running it
 
-Requires [uv](https://docs.astral.sh/uv/), and for real data a checkout of [virtual-kaiterra-sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) (Node 22, pnpm). For the agent, put `ANTHROPIC_API_KEY` in `.env` (see `.env.example`).
+Requires [uv](https://docs.astral.sh/uv/), and for real data a checkout of [virtual-kaiterra-sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) (Node 22, pnpm). For the Claude nodes, put `ANTHROPIC_API_KEY` in `.env` (see `.env.example`); for the guidance section, run [GuideSearch](https://github.com/AmaanFysal/guide-search-rag) on port 8000. Without them, `--analyst baseline` still writes the report from the rules and declares the guidance missing.
 
 ```bash
 uv sync
@@ -132,6 +145,7 @@ The stub nodes (`--stub`) show the retries, declared gaps and crash and resume w
 uv run riskcrew eval keys   --vks-dir <simulator checkout>                    # answer keys from the true air
 uv run riskcrew eval run    --vks-dir <simulator checkout> --analyst hybrid   # every case and request
 uv run riskcrew eval faults --vks-dir <simulator checkout>                    # each fault on its own
+uv run riskcrew eval checks --vks-dir <simulator checkout>                    # planner and judge checks
 uv run pytest                                                                  # VKS_DIR=<checkout> adds the simulator tests
 ```
 
