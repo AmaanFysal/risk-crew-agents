@@ -7,7 +7,8 @@ section without touching the others.
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Literal, TypedDict
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -23,10 +24,20 @@ class Section(BaseModel):
     content: str = ""
     source: str = Field(default="", description="Where the content came from")
     note: str = Field(default="", description="Why the section is not plain ok, if it is not")
+    data: dict[str, Any] = Field(
+        default_factory=dict, description="Structured result behind the text"
+    )
+
+
+# The care home week the scenarios cover; the default period for a report.
+DEFAULT_BEGIN = datetime(2026, 11, 2, tzinfo=UTC)
+DEFAULT_END = datetime(2026, 11, 9, tzinfo=UTC)
 
 
 class Plan(BaseModel):
     request: str
+    begin: datetime = DEFAULT_BEGIN
+    end: datetime = DEFAULT_END
     sections: list[SectionName] = Field(description="Sections the report needs")
     run: list[SectionName] = Field(description="Sections to (re)build on this pass")
     feedback: dict[str, str] = Field(
@@ -62,6 +73,8 @@ class WorkerTask(TypedDict):
 
     section: SectionName
     request: str
+    begin: datetime
+    end: datetime
     feedback: str
 
 
@@ -71,6 +84,8 @@ def merge_sections(old: dict[str, Section], new: dict[str, Section]) -> dict[str
 
 class State(TypedDict, total=False):
     request: str
+    begin: datetime
+    end: datetime
     plan: Plan
     sections: Annotated[dict[str, Section], merge_sections]
     report: Report

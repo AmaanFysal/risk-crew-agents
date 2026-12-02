@@ -6,14 +6,16 @@ before any real worker exists. Each one is replaced in a later phase.
 
 from __future__ import annotations
 
-from riskcrew.state import SECTIONS, Plan, Report, Section, State, Verdict, WorkerTask
+from riskcrew.state import SECTIONS, Plan, Section, State, Verdict, WorkerTask
+from riskcrew.writer import writer  # noqa: F401  (the default writer)
 
 
 async def planner(state: State) -> dict:
     """First pass: every section. Re-plan: only the sections the judge failed."""
     verdict = state.get("verdict")
     if verdict is None:
-        plan = Plan(request=state["request"], sections=list(SECTIONS), run=list(SECTIONS))
+        period = {k: state[k] for k in ("begin", "end") if k in state}
+        plan = Plan(request=state["request"], sections=list(SECTIONS), run=list(SECTIONS), **period)
     else:
         plan = state["plan"].model_copy(
             update={"run": verdict.failed, "feedback": verdict.feedback}
@@ -39,22 +41,6 @@ def _worker(section: str, source: str):
 analyst = _worker("indoor", "stub sensor data")
 researcher = _worker("guidance", "stub guidance")
 outdoor = _worker("outdoor", "stub outdoor data")
-
-
-async def writer(state: State) -> dict:
-    plan = state["plan"]
-    parts, flags = [], []
-    for name in plan.sections:
-        section = state.get("sections", {}).get(name)
-        if section is None or section.status == "missing":
-            note = section.note if section else "not produced"
-            flags.append(f"{name}: missing ({note})")
-            parts.append(f"## {name}\n\nThis section could not be produced: {note}.")
-        else:
-            if section.status != "ok":
-                flags.append(f"{name}: {section.status} ({section.note})")
-            parts.append(f"## {name}\n\n{section.content}")
-    return {"report": Report(text="\n\n".join(parts), sections=plan.sections, flags=flags)}
 
 
 async def judge(state: State) -> dict:

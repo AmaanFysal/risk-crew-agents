@@ -49,7 +49,13 @@ def dispatch(state: State) -> list[Send] | str:
     sends = [
         Send(
             SECTION_NODES[name],
-            WorkerTask(section=name, request=plan.request, feedback=plan.feedback.get(name, "")),
+            WorkerTask(
+                section=name,
+                request=plan.request,
+                begin=plan.begin,
+                end=plan.end,
+                feedback=plan.feedback.get(name, ""),
+            ),
         )
         for name in plan.run
     ]
