@@ -184,16 +184,38 @@ All runs log cost, latency, tool calls and retries per node.
 
 ### 1. Agent vs fixed analyst
 
-Run both analysts on every case (clean and sensor-fault variants, 3 seeds each).
+Phase 3 showed that on the four cases so far the fixed analyst already finds every planted issue with no false alarms, so detection alone cannot show what the agent adds. The agent is measured on two things the fixed rules cannot do: answer different requests, and handle cases where the readings mislead.
+
+**Harder cases.** Two new scenarios, in `data/scenarios/`:
+
+| Scenario | What happens | What a good analyst does |
+|---|---|---|
+| `care-week-room3-drift` | A resident who stays in Room 3 with the door shut: CO2 between about 1,300 and 1,800 ppm all week. The sensor's automatic baseline correction, which assumes the room reaches outdoor air now and then, pulls the readings down about 50 ppm a day (accelerated from the real 8-day period so it shows within a week; about 250 ppm low by Sunday) | Reports the CO2 problem and warns that the readings are probably low, because the room never gets near outdoor CO2 |
+| `care-week-lounge-offline-lunch` | The Lounge's sensor offline over Thursday's lunch (about 3.5 hours lost) | Says Thursday's lunch is unknown, not that it was fine |
+
+**Requests.** Each case is also run with the five requests in "Requests the planner must handle", each with an expected answer derived from the answer keys and the outdoor data (`eval/requests.yaml`):
+
+| Request | Expected answer (checked in code where it is structured) |
+|---|---|
+| Full weekly report | Every issue and declared gap, as now |
+| Lounge at lunchtimes | Lounge CO2 above 1,500 ppm on each lunch day with figures; nothing about other rooms |
+| Open the Lounge windows, Thu 5 Nov 14:00 | Yes or no, from the outdoor PM2.5 that hour against indoor PM2.5 and CO2, citing the outdoor figure |
+| Sensor problems | The rooms with sensor faults in the case and what each fault is; no air findings |
+| Bedrooms overnight | Room 1 above 800 ppm every night, Room 2 below, with figures |
+
+**Scoring.** Structured parts in code: the rooms, parameters, days and yes/no verdicts the answer gives, against the expected answer (recall, plus precision for scoped requests, so answering the whole report to a one-room question scores low). Free-text parts, such as whether a cause is explained or a warning given, by the judge against a per-request rubric. The judge is itself checked (eval 3) before its scores are used.
 
 | Metric | How |
 |---|---|
-| Issue recall | True issues found, matched on room, parameter and overlapping time window |
-| False alarms | Findings with no matching true issue |
-| Cause accuracy | `air` vs `sensor` correct, especially on the drift and module swap cases |
-| Gaps declared | Missing data cases where the gap is stated |
-| Figure accuracy | Share of figures that pass the figure check (should be 100% after re-prompt) |
+| Issue recall and day recall | As in phase 3, on every case |
+| False alarms | Air findings with no matching issue |
+| Request precision | Share of the answer's findings that are in the request's scope |
+| Verdict accuracy | Yes or no answers against the expected answer |
+| Misleading readings | Drift case: warning given; offline case: Thursday lunch called unknown |
+| Figure accuracy | Share of figures that pass the figure check |
 | Cost, latency, tool calls | Per run |
+
+The fixed analyst is run on the same cases and requests. It ignores the request, so it is expected to lose on precision and verdicts and to miss the drift warning; that is the gap the agent has to show, at a cost worth paying.
 
 ### 1b. Analyst model
 
@@ -249,8 +271,9 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
 | 2 | Clients | Done 2026-12-02: Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Done 2026-12-02: fixed analyst, simple writer, figure check, answer keys and `riskcrew eval run` scoring issue recall, false alarms, day recall and declared gaps. First end-to-end report. The baseline scores 5 of 5 with no false alarms on every case (see decisions.md) |
-| 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run and results committed |
-| 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run |
+| 4a | Harder eval set | The two harder scenarios with answer keys, `eval/requests.yaml` with expected answers, code scoring for the structured parts; the fixed analyst scored on all of it. No LLM |
+| 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run on every case and request (code-scored parts) and results committed |
+| 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run; the judge-scored parts of eval 1 added |
 | 6 | Faults | Every fault in the table injectable from config and recovering as described. Crash and resume test. Eval 2 run |
 | 7 | Interface and write-up | FastAPI, Streamlit side by side, LangSmith trace screenshots, README with results tables and fault instructions |
 
@@ -261,4 +284,3 @@ Phase 3 comes before the agent so there is a working report and a score to beat 
 1. The humidity threshold and its source.
 2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
 3. LangSmith account and project name for traces.
-4. What the agent analyst is measured on, since the fixed analyst already finds every planted issue with no false alarms (phase 3). Candidates: requests the fixed analyst cannot answer (one room, a time window, "is it safe to open the windows"), explaining causes (a shut door at lunch, occupancy), cases where the rules fail (an issue just under a threshold, a sensor fault that looks like air), and cost and time for the same result.
