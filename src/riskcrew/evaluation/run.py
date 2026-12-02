@@ -110,13 +110,18 @@ async def run_case(
         for req in requests:
             state, result, seconds = await _analyse(graph, req.text)
             rs = score_request(result, keys, req, case["id"])
-            stats = state["sections"]["indoor"].data.get("stats", {})
+            data = state["sections"]["indoor"].data
+            stats = dict(data.get("stats", {}))
+            route = data.get("route")
+            if route:  # the routing call's cost counts too
+                stats["cost_usd"] = (stats.get("cost_usd") or 0) + route["cost_usd"]
             request_rows.append(
                 rs.model_dump(mode="json")
                 | {"recall": rs.recall, "precision": rs.precision, "seconds": seconds}
                 | {"status": state["sections"]["indoor"].status, "stopped": result.stopped_reason}
                 | {k: stats.get(k) for k in ("cost_usd", "tool_calls", "turns", "resubmits")}
                 | {"answer": result.answer, "findings_text": [f.claim for f in result.findings]}
+                | {"route": route["kind"] if route else None}
             )
             if req.id == "full-report":
                 s = score(result, keys)

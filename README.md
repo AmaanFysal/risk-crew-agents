@@ -2,22 +2,22 @@
 
 A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home. A planner, a data analyst agent, a guidance researcher and an outdoor data fetcher work in parallel; a writer drafts the report and a judge checks it. Any worker can be made to fail, and the report still comes out with the gap declared.
 
-Status: phases 0 to 4 done; the fault demo (cached outdoor data) is next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst agent` uses the Claude agent analyst (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+Status: phases 0 to 4 done; the fault demo (cached outdoor data) is next. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs. `--analyst hybrid` routes questions to the Claude agent analyst and the full report to the rules (needs `ANTHROPIC_API_KEY`). The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
 
 ## Results so far
 
-The fixed (rule-based) analyst against the agent analyst (Claude Haiku 5.5 with tools), scored in code against answer keys from the simulator's true air (`riskcrew eval run`, full tables in `results/`). One run each.
+Three analysts, scored in code against answer keys from the simulator's true air (`riskcrew eval run`, full tables in `results/`). One run each.
 
-| Request | Fixed analyst | Agent analyst |
-|---|---|---|
-| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) |
-| Lounge at lunchtime, 2 cases | recall 1.00, precision 0.40 to 0.67 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift; precision 0.00 to 0.33 | finds 5 of 5; precision 0.50 to 1.00 |
-| Open the windows now? | no answer | right ("yes") |
-| Bedrooms overnight | recall 1.00, precision 0.20 | recall 1.00, precision 0.50 |
-| Cost and time | free, about 1 s | $0.002 to $0.012 per answer, about 1 minute for a full report |
+| Request | Fixed analyst (rules) | Agent (Claude Haiku 5.5 with tools) | Routed: rules for the full report, agent for questions |
+|---|---|---|---|
+| Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) | recall 0.80 to 1.00 |
+| Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
+| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift | finds 5 of 5 | finds 5 of 5, precision 1.00 |
+| Open the windows now? | no answer | right ("yes") | right ("yes") |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | precision 0.57 |
+| Cost for all 15 requests | free | about $0.09 | about $0.04 |
 
-The agent is worth it for questions, not (yet) for the full report. The whole agent eval costs about $0.10. See [docs/decisions.md](docs/decisions.md) for how these numbers were reached, including a checker bug that first made the agent look worse than it was.
+The routed analyst is the one the pipeline uses (`--analyst hybrid`). See [docs/decisions.md](docs/decisions.md) for how these numbers were reached, including a checker bug that first made the agent look worse than it was.
 
 ## Quick start
 

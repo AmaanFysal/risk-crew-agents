@@ -64,13 +64,13 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument(
         "--resume", action="store_true", help="Continue a stopped run from its last checkpoint"
     )
-    run.add_argument("--analyst", choices=["baseline", "agent"], default="baseline")
+    run.add_argument("--analyst", choices=["baseline", "agent", "hybrid"], default="baseline")
     run.add_argument(
         "--stub", action="store_true", help="Use the stub nodes: no simulator or network needed"
     )
     ev = sub.add_parser("eval", help="Answer keys and evaluation runs (need the simulator)")
     ev.add_argument("action", choices=["keys", "run"])
-    ev.add_argument("--analyst", choices=["baseline", "agent"], default="baseline")
+    ev.add_argument("--analyst", choices=["baseline", "agent", "hybrid"], default="baseline")
     ev.add_argument(
         "--vks-dir",
         default=os.environ.get("VKS_DIR"),

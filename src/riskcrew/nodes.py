@@ -16,6 +16,7 @@ from riskcrew import stubs
 from riskcrew.analyst.agent import run_agent
 from riskcrew.analyst.baseline import run_baseline
 from riskcrew.analyst.models import AnalystResult
+from riskcrew.analyst.router import route_request
 from riskcrew.analyst.tools import AnalystTools
 from riskcrew.clients.kaiterra import KaiterraClient, simulator_devices
 from riskcrew.clients.open_meteo import ATTRIBUTION, OpenMeteoClient, OutdoorData
@@ -74,7 +75,8 @@ def make_nodes(
     thresholds: Thresholds | None = None,
     analyst_kind: str = "baseline",
 ) -> Nodes:
-    """`analyst_kind` is "baseline" (fixed rules) or "agent" (Claude with tools)."""
+    """`analyst_kind` is "baseline" (fixed rules), "agent" (Claude with tools), or
+    "hybrid": the fixed analyst for a full weekly report, the agent for questions."""
     sources = sources or load_sources()
     thresholds = thresholds or load_thresholds()
     setting = load_models()["analyst"]
@@ -84,7 +86,12 @@ def make_nodes(
         stats = None
         try:
             devices = await simulator_devices(sources.kaiterra.base_url)
-            if analyst_kind == "agent":
+            route = None
+            if analyst_kind == "hybrid":
+                async with AsyncAnthropic() as llm:
+                    route, route_cost = await route_request(llm, task["request"], setting.model)
+            use_agent = analyst_kind == "agent" or (route is not None and route.kind == "question")
+            if use_agent:
                 outdoor = OpenMeteoClient(
                     sources.outdoor.latitude, sources.outdoor.longitude, sources.outdoor.cache_dir
                 )
@@ -110,7 +117,8 @@ def make_nodes(
             content=format_indoor(result),
             source=f"Kaiterra API ({'agent, ' + setting.model if stats else 'fixed analyst'})",
             data=result.model_dump(mode="json")
-            | ({"stats": stats.model_dump() | {"cost_usd": stats.cost_usd}} if stats else {}),
+            | ({"stats": stats.model_dump() | {"cost_usd": stats.cost_usd}} if stats else {})
+            | ({"route": route.model_dump() | {"cost_usd": route_cost}} if route else {}),
         )
         return {"sections": {"indoor": section}}
 

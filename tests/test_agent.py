@@ -265,3 +265,26 @@ async def test_described_evidence_ids_are_reduced_to_ids():
     result, stats = await run_agent(llm, make_tools(), "r", load_thresholds())
     assert result.findings[0].evidence == ["ev_01"]
     assert stats.resubmits == 0
+
+
+async def test_router_returns_the_route_and_its_cost():
+    from riskcrew.analyst.router import Route, route_request
+
+    class Parser:
+        def __init__(self):
+            self.messages = self
+            self.kwargs = None
+
+        async def parse(self, **kwargs):
+            self.kwargs = kwargs
+            usage = SimpleNamespace(input_tokens=300, output_tokens=40)
+            return SimpleNamespace(
+                parsed_output=Route(kind="question", reason="one room"), usage=usage
+            )
+
+    llm = Parser()
+    route, cost = await route_request(llm, "Was the Lounge ventilated at lunch?")
+    assert route.kind == "question"
+    assert cost == round((300 * 0.10 + 40 * 0.50) / 1e6, 6)
+    assert "Was the Lounge ventilated at lunch?" in llm.kwargs["messages"][0]["content"]
+    assert llm.kwargs["output_format"] is Route
