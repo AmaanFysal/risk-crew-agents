@@ -14,8 +14,11 @@ from typing import Any
 from riskcrew.config import FaultMode
 
 
-class InjectedFault(RuntimeError):
-    """Raised by a worker whose fault mode is `error`."""
+class InjectedFault(ConnectionError):
+    """Raised by a worker whose fault mode is `error`.
+
+    A ConnectionError, so the retry policy treats it like a failed upstream call.
+    """
 
 
 def inject(node: str, mode: FaultMode, fn: Callable[..., Awaitable[Any]]):
