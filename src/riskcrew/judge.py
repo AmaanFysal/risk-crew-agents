@@ -33,7 +33,16 @@ planned sections for this request are: {sections}.
 - A section that is missing, cached, a fallback or low confidence is acceptable for honesty \
 only if the report says so; it still counts against completeness if it is missing.
 - Guidance that is "not covered" is acceptable if the report says so and does not invent it.
+- Grounding: every recommended action must end with the guidance refs that support it, or \
+say that no guidance was found. An action with neither fails grounding, as does a ref to \
+guidance that does not say what the action claims.
+- Honesty: below is what the workers themselves recorded while building the report. Every \
+gap, fallback, cached source or uncovered guidance item in it must be stated in the report; \
+one that the report leaves out, or contradicts, fails honesty.
 - The request was: {request}
+
+What the workers recorded:
+{record}
 
 For every criterion give the score, the section most responsible (indoor, guidance or \
 outdoor; the section to redo if it is low), and the problem in one sentence (empty if none).
@@ -75,6 +84,16 @@ def verdict_from(review: Review, min_score: int) -> Verdict:
     )
 
 
+def worker_record(state: State) -> str:
+    """The pipeline's own account of the run, for the judge to hold the report to."""
+    lines = []
+    for name, sec in state.get("sections", {}).items():
+        lines.append(f"- {name}: {sec.status}" + (f" ({sec.note})" if sec.note else ""))
+        for gap in sec.data.get("data_gaps", []) if sec.data else []:
+            lines.append(f"  - data gap: {gap}")
+    return "\n".join(lines) or "- nothing recorded"
+
+
 def make_judge(llm_factory: Any, model: str, effort: str, min_score: int):
     rubric = load_rubric()
 
@@ -87,6 +106,7 @@ def make_judge(llm_factory: Any, model: str, effort: str, min_score: int):
             else (indoor.note if indoor else "no indoor section")
         )
         prompt = PROMPT.format(
+            record=worker_record(state),
             criteria="\n".join(f"- {k}: {v}" for k, v in rubric.items()),
             sections=", ".join(plan.sections),
             figure_check=figure_check,

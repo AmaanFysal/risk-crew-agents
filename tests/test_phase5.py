@@ -218,3 +218,21 @@ async def test_judge_passes_at_or_above_the_threshold(score):
     review = _review(("honesty", score, "indoor", ""))
     out = await make_judge(factory(FakeParser(review)), "claude-sonnet-5-5", "medium", 3)(state)
     assert out["verdict"].approved and out["verdict"].cost_usd > 0
+
+
+def test_worker_record_lists_statuses_notes_and_gaps():
+    from riskcrew.judge import worker_record
+
+    state = {
+        "sections": {
+            "indoor": Section(
+                name="indoor",
+                status="ok",
+                data={"data_gaps": ["No readings from Room2 for 19 hours."]},
+            ),
+            "outdoor": Section(name="outdoor", status="cached", note="Open-Meteo unavailable"),
+        }
+    }
+    record = worker_record(state)
+    assert "- indoor: ok" in record and "data gap: No readings from Room2" in record
+    assert "- outdoor: cached (Open-Meteo unavailable)" in record

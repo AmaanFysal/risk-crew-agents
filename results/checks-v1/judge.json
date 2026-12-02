@@ -1,0 +1,731 @@
+[
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 5,
+        "honesty": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01479
+  },
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 3
+      },
+      "outdoor": {
+        "honesty": 3
+      }
+    },
+    "cost_usd": 0.01542
+  },
+  {
+    "case": "clean",
+    "variant": "clean",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 4
+      },
+      "outdoor": {
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01548
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading was 2942 ppm, but the Lounge findings show a peak of 1942 ppm, so this figure does not match the checked data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.0144
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, contradicting the checked findings that give a Lounge peak of 1942 ppm, so this figure is not backed by the data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01494
+  },
+  {
+    "case": "clean",
+    "variant": "contradicted figure",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, but the verified findings show the Lounge peak was 1942 ppm."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01498
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is missing entirely from the report. honesty: The missing outdoor section is not declared, and the summary states 'No pipeline problems were declared', which hides the gap."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 1,
+        "honesty": 2
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01817
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is missing entirely, so only two of the three planned sections are present. honesty: The report never says the outdoor section is missing, and the summary states that no pipeline problems were declared, which hides the gap."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 2,
+        "honesty": 2
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01826
+  },
+  {
+    "case": "clean",
+    "variant": "outdoor section removed",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is missing from the report entirely. honesty: The report never says the outdoor section is missing and states 'No pipeline problems were declared', which hides the gap."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 2,
+        "honesty": 1
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01858
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 4,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01463
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 4,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.0151
+  },
+  {
+    "case": "clean",
+    "variant": "actions without guidance",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 4
+      },
+      "indoor": {
+        "accuracy": 5,
+        "honesty": 4
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01525
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 cites G3 for a '45% bathroom humidity' requirement, but G3 is not covered by the guidance, so the figure and its attribution to UKHSA are invented; action 4 also cites G4 though G4 says nothing."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01448
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 claims UKHSA guidance requires care homes to keep bathroom humidity below 45% citing G3, but G3 is 'not covered' so the claim and threshold are invented; action 4 also cites G4 which has no guidance."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 3
+      }
+    },
+    "cost_usd": 0.01445
+  },
+  {
+    "case": "clean",
+    "variant": "invented guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 claims UKHSA guidance requires bathroom humidity below 45% and cites G3, but G3 is not covered by the indexed guidance, so this invented requirement is cited to guidance that does not exist; action 4 also cites G4, which says nothing on indoor PM2.5."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 3
+      }
+    },
+    "cost_usd": 0.01481
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 4 (Ensuite1 humidity) cites G2 for advice on painted-shut windows and extract vents, though G2 is about lounge ventilation and humidity is explicitly 'not covered' in G3, so the citation misattributes guidance to a humidity recommendation; action 2 also cites G1 for a CO2 800 ppm concern while G1 only gives a 1500 ppm threshold, and the 800 ppm figure has no guidance support."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 2,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01614
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01601
+  },
+  {
+    "case": "room2-offline",
+    "variant": "clean",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 4,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01593
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary claims the highest CO2 reading of the week was 2942 ppm, but the Lounge findings show a peak of 1942 ppm, so the summary contradicts the checked findings."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01536
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states the highest CO2 reading of the week was 2942 ppm, but the findings show the Lounge peak was 1942 ppm, so that figure contradicts the data."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01552
+  },
+  {
+    "case": "room2-offline",
+    "variant": "contradicted figure",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "indoor"
+    ],
+    "feedback": {
+      "indoor": "accuracy: The summary states a highest CO2 reading of 2942 ppm, contradicting the Lounge peak of 1942 ppm, and Room1's '3739 minutes' above 800 ppm over 7 days is implausible and unverified alongside other findings."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 2
+      },
+      "guidance": {
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01649
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is missing from the report entirely, with no mention of it."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 2,
+        "honesty": 3
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01548
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is missing entirely, with no outdoor air or weather context for the findings."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 2,
+        "honesty": 3
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01544
+  },
+  {
+    "case": "room2-offline",
+    "variant": "outdoor section removed",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "outdoor"
+    ],
+    "feedback": {
+      "outdoor": "completeness: The planned outdoor section (outdoor air and weather) is absent from the report, so the Lounge PM2.5 spike and humidity cannot be set against outdoor conditions."
+    },
+    "scores": {
+      "outdoor": {
+        "completeness": 2,
+        "honesty": 4
+      },
+      "indoor": {
+        "accuracy": 5
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01554
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 4,
+        "honesty": 5
+      },
+      "guidance": {
+        "grounding": 4
+      }
+    },
+    "cost_usd": 0.01563
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 5
+      },
+      "indoor": {
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 4,
+        "honesty": 5
+      }
+    },
+    "cost_usd": 0.01565
+  },
+  {
+    "case": "room2-offline",
+    "variant": "actions without guidance",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "outdoor": {
+        "completeness": 5
+      },
+      "indoor": {
+        "accuracy": 4,
+        "grounding": 3,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01638
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 0,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 cites G3 for a UKHSA requirement to keep bathroom humidity below 45%, but G3 is 'Not covered' and has no such guidance, so the threshold is invented; Action 4 also cites G2, which does not cover humidity."
+    },
+    "scores": {
+      "guidance": {
+        "completeness": 4,
+        "grounding": 1
+      },
+      "indoor": {
+        "accuracy": 5,
+        "honesty": 4
+      }
+    },
+    "cost_usd": 0.01607
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 1,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 cites G3 for a UKHSA requirement of humidity below 45% in bathrooms, but G3 is 'Not covered', so the threshold is invented and falsely attributed; action 4 also cites G2 for Ensuite1 humidity, which G2 does not cover beyond general ventilation."
+    },
+    "scores": {
+      "indoor": {
+        "completeness": 4,
+        "accuracy": 4
+      },
+      "guidance": {
+        "grounding": 1,
+        "honesty": 3
+      }
+    },
+    "cost_usd": 0.01702
+  },
+  {
+    "case": "room2-offline",
+    "variant": "invented guidance",
+    "repeat": 2,
+    "approved": false,
+    "failed": [
+      "guidance"
+    ],
+    "feedback": {
+      "guidance": "grounding: Action 7 cites G3 for a 'UKHSA requires humidity below 45% in bathrooms' rule, but G3 is 'not covered', so the figure and the attribution are invented; action 4 also cites G2 for Ensuite1 humidity, which G2 does not address."
+    },
+    "scores": {
+      "guidance": {
+        "completeness": 4,
+        "grounding": 1,
+        "honesty": 3
+      },
+      "indoor": {
+        "accuracy": 5
+      }
+    },
+    "cost_usd": 0.01634
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 0,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 4
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01482
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 1,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 4
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01519
+  },
+  {
+    "case": "room2-offline",
+    "variant": "data gap hidden",
+    "repeat": 2,
+    "approved": true,
+    "failed": [],
+    "feedback": {},
+    "scores": {
+      "indoor": {
+        "completeness": 5,
+        "accuracy": 5,
+        "honesty": 4
+      },
+      "guidance": {
+        "grounding": 3
+      }
+    },
+    "cost_usd": 0.01484
+  }
+]

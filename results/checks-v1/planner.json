@@ -1,0 +1,370 @@
+[
+  {
+    "request": "full-report",
+    "repeat": 0,
+    "kind": "full_report",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge",
+      "Room1",
+      "Room2",
+      "Ensuite1"
+    ],
+    "params": [],
+    "questions": [
+      "What CO2 level shows a room in a care home is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?",
+      "What should be done about high humidity in a care home ensuite or bathroom?",
+      "What is a safe level of PM2.5 indoors in a care home?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0002517
+  },
+  {
+    "request": "full-report",
+    "repeat": 1,
+    "kind": "full_report",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge",
+      "Room1",
+      "Room2",
+      "Ensuite1"
+    ],
+    "params": [
+      "co2",
+      "pm25",
+      "pm10",
+      "tvoc",
+      "temp",
+      "rh"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?",
+      "What should be done about high humidity in a care home bathroom?",
+      "What is a safe level of PM2.5 indoors?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0002537
+  },
+  {
+    "request": "full-report",
+    "repeat": 2,
+    "kind": "full_report",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge",
+      "Room1",
+      "Room2",
+      "Ensuite1"
+    ],
+    "params": [
+      "co2",
+      "pm25",
+      "pm10",
+      "tvoc",
+      "temp",
+      "rh"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated in a care home, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?",
+      "What is a safe level of PM2.5 indoors in a care home?",
+      "What should be done about high humidity in a care home ensuite or bathroom?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0002622
+  },
+  {
+    "request": "lounge-lunch",
+    "repeat": 0,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [
+      "co2"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003792
+  },
+  {
+    "request": "lounge-lunch",
+    "repeat": 1,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [
+      "co2"
+    ],
+    "questions": [
+      "What CO2 level shows a care home lounge or dining room is poorly ventilated?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003407
+  },
+  {
+    "request": "lounge-lunch",
+    "repeat": 2,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [
+      "co2"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.00042469999999999997
+  },
+  {
+    "request": "open-windows",
+    "repeat": 0,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [
+      "co2",
+      "pm25",
+      "temp",
+      "rh"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003949
+  },
+  {
+    "request": "open-windows",
+    "repeat": 1,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003829
+  },
+  {
+    "request": "open-windows",
+    "repeat": 2,
+    "kind": "question",
+    "sections": [
+      "indoor",
+      "guidance",
+      "outdoor"
+    ],
+    "rooms": [
+      "Lounge"
+    ],
+    "params": [
+      "co2",
+      "pm25",
+      "temp",
+      "rh"
+    ],
+    "questions": [
+      "What CO2 level shows a room is poorly ventilated, and what should staff do about it?",
+      "How can ventilation be improved in a care home lounge or dining room?"
+    ],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003854
+  },
+  {
+    "request": "sensor-problems",
+    "repeat": 0,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0001637
+  },
+  {
+    "request": "sensor-problems",
+    "repeat": 1,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.00015969999999999998
+  },
+  {
+    "request": "sensor-problems",
+    "repeat": 2,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.00016769999999999998
+  },
+  {
+    "request": "bedrooms-overnight",
+    "repeat": 0,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [
+      "Room1",
+      "Room2"
+    ],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003315
+  },
+  {
+    "request": "bedrooms-overnight",
+    "repeat": 1,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [
+      "Room1",
+      "Room2"
+    ],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.000321
+  },
+  {
+    "request": "bedrooms-overnight",
+    "repeat": 2,
+    "kind": "question",
+    "sections": [
+      "indoor"
+    ],
+    "rooms": [
+      "Room1",
+      "Room2"
+    ],
+    "params": [],
+    "questions": [],
+    "checks": {
+      "kind": true,
+      "sections": true,
+      "rooms": true
+    },
+    "cost_usd": 0.0003385
+  }
+]

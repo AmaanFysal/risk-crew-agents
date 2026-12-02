@@ -57,6 +57,12 @@ async def _run(request: str, thread_id: str, resume: bool, stub: bool, analyst: 
 def _eval(action: str, vks_dir: Path, analyst: str) -> None:
     from riskcrew.evaluation import keys, run
 
+    if action == "checks":
+        from riskcrew.evaluation import checks
+
+        out = asyncio.run(checks.run_checks(vks_dir))
+        print((out / "summary.md").read_text())
+        return
     if action == "faults":
         from riskcrew.evaluation import faults
 
@@ -87,7 +93,7 @@ def main(argv: list[str] | None = None) -> None:
         "--stub", action="store_true", help="Use the stub nodes: no simulator or network needed"
     )
     ev = sub.add_parser("eval", help="Answer keys and evaluation runs (need the simulator)")
-    ev.add_argument("action", choices=["keys", "run", "faults"])
+    ev.add_argument("action", choices=["keys", "run", "faults", "checks"])
     ev.add_argument("--analyst", choices=["baseline", "agent", "hybrid"], default="baseline")
     ev.add_argument(
         "--vks-dir",

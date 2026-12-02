@@ -28,7 +28,7 @@ Kind: {kind}
 {sections}
 
 Problems the pipeline declared: {flags}
-
+{review}
 Write:
 - summary: two to five plain sentences that answer the request directly. For a question, \
 answer it (yes, no, or what was found) first. Say plainly if a section is missing, cached, a \
@@ -67,6 +67,14 @@ def _sections_text(state: State) -> str:
     return "\n\n".join(parts)
 
 
+def _review(state: State) -> str:
+    verdict = state.get("verdict")
+    if verdict is None or verdict.approved or not verdict.feedback:
+        return ""
+    points = "; ".join(f"{k}: {v}" for k, v in verdict.feedback.items())
+    return f"\nA reviewer sent the last version back. Fix these in what you write: {points}\n"
+
+
 def unbacked_figures(text: str, sources: str, known: list[float]) -> list[str]:
     values = [*known] + [float(f.replace(",", "")) for f in figures(sources)]
     return [f for f in figures(text) if not _matches(f, values)]
@@ -99,6 +107,7 @@ def make_writer(llm_factory: Any, model: str, effort: str, known: list[float]):
                                 kind=state["plan"].kind,
                                 sections=sections,
                                 flags="; ".join(base.flags) or "none",
+                                review=_review(state),
                             ),
                         }
                     ],
