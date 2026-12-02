@@ -78,4 +78,4 @@ What was decided at each phase and why. The plan is in [plan.md](plan.md).
 - **HTTP API** (`src/riskcrew/api.py`): `POST /runs` and `GET /runs/{thread_id}`, built on the same `run_pipeline` as the view, which also resumes a crash run so the caller gets a report.
 - **Graph diagram drawn by hand** in the README: LangGraph's generated Mermaid shows the error handlers as unconnected boxes and not the fallbacks, which are the point.
 - **README** rewritten for a reviewer: what it shows, how it works, the recovery and analyst results with their limits, how to run it, data and credits. The CLI and the view read `.env`.
-- **Not done: LangSmith traces.** Tracing needs a LangSmith account and key, which is the owner's to set up; it is listed in the plan's open questions.
+- **LangSmith traces.** Claude calls go through `langsmith.wrappers.wrap_anthropic`, each agent tool call is a tool run, and LangGraph traces the nodes. Runs are named after their fault and tagged with the analyst and fault, so a fault run and its normal run sit side by side in the project. The README shows two traces: the outdoor retries and error handler, and the agent's loop of model and tool calls.

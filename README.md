@@ -37,7 +37,18 @@ flowchart LR
 - **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes.
 - **Checkpoints** go to SQLite; a crashed run resumes with `--resume`.
 
-Not built yet: the planner, the guidance researcher (which will cite UK guidance through [GuideSearch](https://github.com/AmaanFysal/guide-search-rag)) and the LLM judge are placeholders, so the judge-driven re-run loop is tested only with a scripted judge. LangSmith tracing is not set up.
+### Traces
+
+With LangSmith keys in `.env` (see `.env.example`), every run is traced: the graph's nodes, each Claude call and each agent tool call. Runs are named after their fault and tagged with the analyst and fault.
+
+<p align="center">
+  <img src="docs/images/trace-outdoor-fault.png" width="620" alt="LangSmith trace of a run with the outdoor fault: the outdoor node attempted three times, then its error handler; the run's events read failed, fallback (Open-Meteo unavailable), released.">
+  <img src="docs/images/trace-agent.png" width="230" alt="LangSmith trace of the agent answering a sensor question: Claude Haiku calls alternating with tool calls such as list_rooms, device_status, compare_rooms, daily_summary and get_window.">
+</p>
+
+Left: the outdoor API failing. The `outdoor` node runs three times (retries with backoff), then its error handler swaps in the cached data. Right: the agent answering "any sensor problems?", alternating Claude Haiku calls with tool calls.
+
+Not built yet: the planner, the guidance researcher (which will cite UK guidance through [GuideSearch](https://github.com/AmaanFysal/guide-search-rag)) and the LLM judge are placeholders, so the judge-driven re-run loop is tested only with a scripted judge.
 
 ## Results
 
