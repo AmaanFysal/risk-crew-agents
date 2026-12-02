@@ -33,24 +33,24 @@ def _print_result(state: dict, thread_id: str) -> None:
         print(f"- {event.node}: {event.kind}" + (f" ({event.detail})" if event.detail else ""))
 
 
-async def _run(request: str, thread_id: str, resume: bool, stub: bool) -> None:
+async def _run(request: str, thread_id: str, resume: bool, stub: bool, analyst: str) -> None:
     CHECKPOINTS.parent.mkdir(exist_ok=True)
     async with AsyncSqliteSaver.from_conn_string(str(CHECKPOINTS)) as saver:
-        nodes = None if stub else make_nodes()
+        nodes = None if stub else make_nodes(analyst_kind=analyst)
         graph = build_graph(nodes, checkpointer=saver)
         config = {"configurable": {"thread_id": thread_id}}
         state = await graph.ainvoke(None if resume else {"request": request}, config)
         _print_result(state, thread_id)
 
 
-def _eval(action: str, vks_dir: Path) -> None:
+def _eval(action: str, vks_dir: Path, analyst: str) -> None:
     from riskcrew.evaluation import keys, run
 
     if action == "keys":
         for path in keys.write_keys(vks_dir):
             print(f"wrote {path.relative_to(keys.ROOT)}")
     else:
-        out = asyncio.run(run.run_all(vks_dir))
+        out = asyncio.run(run.run_all(vks_dir, analyst))
         print((out / "summary.md").read_text())
         print((out / "requests.md").read_text())
 
@@ -64,11 +64,13 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument(
         "--resume", action="store_true", help="Continue a stopped run from its last checkpoint"
     )
+    run.add_argument("--analyst", choices=["baseline", "agent"], default="baseline")
     run.add_argument(
         "--stub", action="store_true", help="Use the stub nodes: no simulator or network needed"
     )
     ev = sub.add_parser("eval", help="Answer keys and evaluation runs (need the simulator)")
     ev.add_argument("action", choices=["keys", "run"])
+    ev.add_argument("--analyst", choices=["baseline", "agent"], default="baseline")
     ev.add_argument(
         "--vks-dir",
         default=os.environ.get("VKS_DIR"),
@@ -79,9 +81,17 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "eval":
         if not args.vks_dir:
             parser.error("eval needs --vks-dir or VKS_DIR")
-        _eval(args.action, Path(args.vks_dir).expanduser())
+        _eval(args.action, Path(args.vks_dir).expanduser(), args.analyst)
         return
 
     if args.resume and not args.thread_id:
         parser.error("--resume needs --thread-id")
-    asyncio.run(_run(args.request, args.thread_id or uuid.uuid4().hex[:12], args.resume, args.stub))
+    asyncio.run(
+        _run(
+            args.request,
+            args.thread_id or uuid.uuid4().hex[:12],
+            args.resume,
+            args.stub,
+            args.analyst,
+        )
+    )

@@ -101,3 +101,13 @@ def load_sources(config_dir: Path = CONFIG_DIR) -> Sources:
     if key:
         values["kaiterra"]["key"] = key
     return Sources.model_validate(values)
+
+
+class ModelSetting(BaseModel):
+    model: str
+    effort: str
+
+
+def load_models(config_dir: Path = CONFIG_DIR) -> dict[str, ModelSetting]:
+    """Model and effort per node, from config/models.yaml."""
+    return {k: ModelSetting.model_validate(v) for k, v in _read("models.yaml", config_dir).items()}

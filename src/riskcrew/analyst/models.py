@@ -35,6 +35,7 @@ class AnalystResult(BaseModel):
     rooms_checked: list[str]
     data_gaps: list[str] = Field(default_factory=list, description="Declared, not hidden")
     evidence: list[Evidence] = Field(default_factory=list)
+    answer: str = Field(default="", description="A short direct answer to the request")
     verdict: Literal["yes", "no", "unknown"] | None = Field(
         default=None, description="For yes-or-no requests; None when the analyst gives none"
     )

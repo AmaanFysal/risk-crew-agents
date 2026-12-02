@@ -97,20 +97,26 @@ async def _analyse(graph, request: str) -> tuple[dict, AnalystResult, float]:
     return state, result, seconds
 
 
-async def run_case(case: dict, requests: list[Request], vks_dir: Path) -> tuple[dict, list[dict]]:
+async def run_case(
+    case: dict, requests: list[Request], vks_dir: Path, analyst: str = "baseline"
+) -> tuple[dict, list[dict]]:
     """The full report for a case, plus every request that runs on it."""
     keys = [load_key(name) for name in case["scenarios"]]
     sources = load_sources()
     request_rows = []
     with simulator(vks_dir, case["scenarios"]) as base_url:
         sources.kaiterra.base_url = base_url
-        graph = build_graph(make_nodes(sources), faults=Faults())
+        graph = build_graph(make_nodes(sources, analyst_kind=analyst), faults=Faults())
         for req in requests:
             state, result, seconds = await _analyse(graph, req.text)
             rs = score_request(result, keys, req, case["id"])
+            stats = state["sections"]["indoor"].data.get("stats", {})
             request_rows.append(
                 rs.model_dump(mode="json")
                 | {"recall": rs.recall, "precision": rs.precision, "seconds": seconds}
+                | {"status": state["sections"]["indoor"].status, "stopped": result.stopped_reason}
+                | {k: stats.get(k) for k in ("cost_usd", "tool_calls", "turns", "resubmits")}
+                | {"answer": result.answer, "findings_text": [f.claim for f in result.findings]}
             )
             if req.id == "full-report":
                 s = score(result, keys)
@@ -123,6 +129,7 @@ async def run_case(case: dict, requests: list[Request], vks_dir: Path) -> tuple[
                     "findings": [f.model_dump(mode="json") for f in result.findings],
                     "data_gaps": result.data_gaps,
                     "report": state["report"].text,
+                    "stats": stats,
                 }
     return row, request_rows
 
@@ -154,7 +161,7 @@ def request_summary(rows: list[dict]) -> str:
     def pct(v):
         return "n/a" if v is None else f"{v:.2f}"
 
-    columns = ["Request", "Case", "Recall", "Precision", "Verdict", "Missed"]
+    columns = ["Request", "Case", "Recall", "Precision", "Verdict", "Missed", "Cost ($)", "Tools"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for r in rows:
         verdict = (
@@ -163,6 +170,8 @@ def request_summary(rows: list[dict]) -> str:
         cells = [
             r["request"], r["case"], pct(r["recall"]), pct(r["precision"]), verdict,
             ", ".join(r["missed"]) or "none",
+            "n/a" if r.get("cost_usd") is None else f"{r['cost_usd']:.4f}",
+            "n/a" if r.get("tool_calls") is None else r["tool_calls"],
         ]  # fmt: skip
         lines.append("| " + " | ".join(str(c) for c in cells) + " |")
     return "\n".join(lines)
@@ -180,7 +189,7 @@ async def run_all(vks_dir: Path, analyst: str = "baseline") -> Path:
     for path in sorted(CASES.glob("*.yaml")):
         case = load_case(path)
         mine = [r for r in requests if case["id"] in r.cases]
-        row, req_rows = await run_case(case, mine, vks_dir)
+        row, req_rows = await run_case(case, mine, vks_dir, analyst)
         (out / f"{row['case']}.json").write_text(json.dumps(row, indent=2) + "\n")
         rows.append(row)
         request_rows += req_rows
