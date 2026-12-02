@@ -1,0 +1,26 @@
+{
+    "service": "Virtual Kaiterra Sensedge Mini: Kaiterra API v1 compatible",
+    "api": "/v1",
+    "as_of": "2026-11-09T00:00:00Z",
+    "clock": "fixed at 2026-11-09T00:00:00.000Z",
+    "devices": [
+        {
+            "id": "5e200000-0000-4000-8000-4df448382fba",
+            "name": "Lounge (care-week-lounge)",
+            "model": "SE-200",
+            "variant": "pm-tvoc-co2"
+        },
+        {
+            "id": "5e200000-0000-4000-8000-fdd24e982e33",
+            "name": "Room1 (care-week-room1)",
+            "model": "SE-200",
+            "variant": "pm-tvoc-co2"
+        },
+        {
+            "id": "5e200000-0000-4000-8000-2cfd5743186a",
+            "name": "Room2 (care-week-room2-offline)",
+            "model": "SE-200",
+            "variant": "pm-tvoc-co2"
+        }
+    ]
+}

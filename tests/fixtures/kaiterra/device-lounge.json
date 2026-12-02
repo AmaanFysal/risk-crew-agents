@@ -1,0 +1,28 @@
+{
+    "id": "5e200000-0000-4000-8000-4df448382fba",
+    "name": "Lounge (care-week-lounge)",
+    "model": "SE-200",
+    "firmware_version": "2.4.5",
+    "home_region": "row.europe",
+    "handshake": {
+        "_device_ts": "2026-11-02T00:00:00Z",
+        "dmac_eth": "02:A3:CD:EC:EC:EF",
+        "dmac_wifi": "02:19:7E:57:98:96",
+        "dsn": "KG211176986",
+        "modules": [
+            {
+                "bay": 0,
+                "serial": "VH44683079",
+                "type": "KM-200",
+                "lifetime_pct": 99.04
+            },
+            {
+                "bay": 1,
+                "serial": "VH03491714",
+                "type": "KM-203",
+                "lifetime_pct": 98.9
+            }
+        ],
+        "ts": "2026-11-02T00:00:00Z"
+    }
+}

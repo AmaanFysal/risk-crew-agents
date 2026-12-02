@@ -1,0 +1,56 @@
+{
+    "question": "What CO2 level shows a room is poorly ventilated?",
+    "found": true,
+    "answer": "CO2 levels consistently higher than 1500ppm in an occupied room indicate poor ventilation, and you should take action to improve it.[1]\n\nFor context, 1000ppm is equivalent to about 10 litres per second, per person[2]. CO2 measurements are only a broad guide to ventilation rather than demonstrating \"safe levels\".[3]\n\nThe guidance provided does not cover any care-home-specific CO2 thresholds. These excerpts are general workplace guidance from HSE.",
+    "sources": [
+        {
+            "number": 1,
+            "doc_id": "hse-ventilation-co2-monitors",
+            "title": "Using CO2 monitors - Ventilation in the workplace",
+            "section": "Ventilation in the workplace > 5. Using CO2 monitors > Understanding the numbers and when to take action > The ventilation rate",
+            "publisher": "HSE",
+            "url": "https://www.hse.gov.uk/ventilation/using-co2-monitors.htm",
+            "cited_text": "CO2 levels consistently higher than 1500ppm in an occupied room indicate poor ventilation and you should take action to improve it.\n\n",
+            "start": 2703,
+            "end": 2836
+        },
+        {
+            "number": 2,
+            "doc_id": "hse-ventilation-co2-monitors",
+            "title": "Using CO2 monitors - Ventilation in the workplace",
+            "section": "Ventilation in the workplace > 5. Using CO2 monitors > Understanding the numbers and when to take action > The ventilation rate",
+            "publisher": "HSE",
+            "url": "https://www.hse.gov.uk/ventilation/using-co2-monitors.htm",
+            "cited_text": "1000ppm is equivalent to about 10 litres per second, per person.\n\n",
+            "start": 2637,
+            "end": 2703
+        },
+        {
+            "number": 3,
+            "doc_id": "hse-ventilation-co2-monitors",
+            "title": "Using CO2 monitors - Ventilation in the workplace",
+            "section": "Ventilation in the workplace > 5. Using CO2 monitors > Understanding the numbers and when to take action > The ventilation rate",
+            "publisher": "HSE",
+            "url": "https://www.hse.gov.uk/ventilation/using-co2-monitors.htm",
+            "cited_text": "Remember that CO2 measurements are only a broad guide to ventilation rather than demonstrating 'safe levels'",
+            "start": 2836,
+            "end": 2944
+        }
+    ],
+    "retrieved": [
+        "hse-ventilation-co2-monitors:section:0006",
+        "hse-ventilation-examples:section:0004",
+        "hse-ventilation-co2-monitors:section:0001",
+        "hse-ventilation-co2-monitors:section:0000",
+        "hse-ventilation-assessing-risk:section:0001"
+    ],
+    "model": "claude-sonnet-5-5",
+    "timings": {
+        "retrieval_ms": 616.4368749959976,
+        "generation_ms": 2253.609208004491
+    },
+    "tokens": {
+        "input": 3230,
+        "output": 208
+    }
+}

@@ -41,6 +41,27 @@ class Faults(BaseModel):
         return getattr(self, node, "none")
 
 
+class KaiterraSource(BaseModel):
+    base_url: str
+    key: str = "demo"
+
+
+class GuideSearchSource(BaseModel):
+    base_url: str
+
+
+class OutdoorSource(BaseModel):
+    latitude: float
+    longitude: float
+    cache_dir: Path
+
+
+class Sources(BaseModel):
+    kaiterra: KaiterraSource
+    guidesearch: GuideSearchSource
+    outdoor: OutdoorSource
+
+
 def _read(name: str, config_dir: Path) -> dict:
     with open(config_dir / name) as f:
         return yaml.safe_load(f) or {}
@@ -71,3 +92,12 @@ def load_faults(config_dir: Path = CONFIG_DIR, env: str | None = None) -> Faults
     if unknown:
         raise ValueError(f"Unknown fault nodes: {sorted(unknown)}")
     return Faults.model_validate(values)
+
+
+def load_sources(config_dir: Path = CONFIG_DIR) -> Sources:
+    """Data source settings from config/sources.yaml; the Kaiterra key from the environment."""
+    values = _read("sources.yaml", config_dir)
+    key = os.environ.get("RISKCREW_KAITERRA_KEY")
+    if key:
+        values["kaiterra"]["key"] = key
+    return Sources.model_validate(values)

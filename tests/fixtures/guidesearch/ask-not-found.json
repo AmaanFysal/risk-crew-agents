@@ -1,0 +1,22 @@
+{
+    "question": "What is a safe daily PM2.5 level indoors?",
+    "found": false,
+    "answer": "",
+    "sources": [],
+    "retrieved": [
+        "hse-ventilation-co2-monitors:section:0006",
+        "ipc-asc-standard-precautions:section:0036",
+        "ipc-asc-standard-precautions:section:0018",
+        "hse-ventilation-co2-monitors:section:0004",
+        "ukhsa-ventilation-respiratory:section:0007"
+    ],
+    "model": "claude-sonnet-5-5",
+    "timings": {
+        "retrieval_ms": 1264.7395830063033,
+        "generation_ms": 540.9782499991707
+    },
+    "tokens": {
+        "input": 4124,
+        "output": 10
+    }
+}

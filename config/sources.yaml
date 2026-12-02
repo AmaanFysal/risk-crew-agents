@@ -1,0 +1,11 @@
+# Where the data comes from. The Kaiterra key is read from RISKCREW_KAITERRA_KEY;
+# the virtual sensor accepts whatever --key it was started with (e.g. demo).
+kaiterra:
+  base_url: http://127.0.0.1:8790/v1
+guidesearch:
+  base_url: http://127.0.0.1:8000
+outdoor:
+  # The care home sim uses London weather (virtual-care-home/data/weather/london.csv).
+  latitude: 51.5072
+  longitude: -0.1276
+  cache_dir: .cache/open-meteo

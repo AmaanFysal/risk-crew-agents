@@ -1,0 +1,7 @@
+{
+    "status": "ok",
+    "retriever": "hybrid+ctx+rerank",
+    "vector_store": "memory",
+    "chunks": 746,
+    "documents": 28
+}
