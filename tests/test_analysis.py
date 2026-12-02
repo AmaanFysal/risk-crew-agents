@@ -6,9 +6,10 @@ from riskcrew.analyst.baseline import run_baseline
 from riskcrew.analyst.models import AnalystResult, Evidence, Finding
 from riskcrew.clients.kaiterra import DeviceInfo, DeviceStatus, Point, Series
 from riskcrew.evaluation.keys import ScenarioKey, SensorFault, sensor_faults
-from riskcrew.evaluation.score import score
+from riskcrew.evaluation.score import Request, Scope, score, score_request
 from riskcrew.figure_check import check_finding, figures
 from riskcrew.rules import (
+    Episode,
     Issue,
     coverage_gaps,
     daily_means,
@@ -205,3 +206,74 @@ def test_sensor_faults_from_device_settings():
     assert offline.kind == "offline"
     assert offline.lost == (T0 + timedelta(hours=1), T0 + timedelta(hours=4))
     assert outliers.kind == "outliers"
+
+
+# Request scoring
+
+
+def _lounge_key():
+    lunch = Episode(
+        start=T0 + timedelta(hours=12), end=T0 + timedelta(hours=13), minutes=60, peak=1800
+    )
+    supper = Episode(
+        start=T0 + timedelta(hours=18), end=T0 + timedelta(hours=19), minutes=60, peak=900
+    )
+    return ScenarioKey(
+        scenario="s",
+        room="Lounge",
+        issues=[
+            Issue(
+                room="Lounge",
+                param="co2",
+                level="high",
+                rule="co2_high",
+                threshold=1500,
+                episodes=[lunch],
+            ),
+            Issue(
+                room="Lounge",
+                param="co2",
+                level="medium",
+                rule="co2_elevated",
+                threshold=800,
+                episodes=[supper],
+            ),
+        ],
+        faults=[SensorFault(kind="outliers")],
+    )
+
+
+def _finding(room, param, severity, cause="air"):
+    return Finding(room=room, param=param, claim="", evidence=[], cause=cause, severity=severity)
+
+
+def test_scoped_request_scores_recall_and_precision():
+    request = Request(
+        id="r",
+        text="",
+        cases=[],
+        kind="issues",
+        scope=Scope(rooms=["Lounge"], params=["co2"], window=("11:50", "14:30")),
+    )
+    result = AnalystResult(
+        findings=[_finding("Lounge", "co2", "high"), _finding("Room1", "co2", "medium")],
+        rooms_checked=["Lounge", "Room1"],
+    )
+    s = score_request(result, [_lounge_key()], request, "c")
+    assert s.expected == ["Lounge/co2/high"]  # the supper issue is outside the window
+    assert s.recall == 1.0
+    assert s.precision == 0.5
+
+
+def test_sensor_request_and_verdict():
+    sensor = Request(id="s", text="", cases=[], kind="sensor")
+    result = AnalystResult(
+        findings=[_finding("Lounge", None, "info", cause="sensor")], rooms_checked=["Lounge"]
+    )
+    s = score_request(result, [_lounge_key()], sensor, "c")
+    assert (s.recall, s.precision) == (1.0, 1.0)
+    verdict = Request(id="v", text="", cases=[], kind="verdict", verdict="yes")
+    assert score_request(result, [_lounge_key()], verdict, "c").verdict_ok is False
+    assert score_request(
+        result.model_copy(update={"verdict": "yes"}), [_lounge_key()], verdict, "c"
+    ).verdict_ok

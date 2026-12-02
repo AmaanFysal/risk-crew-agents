@@ -23,11 +23,12 @@ import yaml
 from riskcrew.analyst.models import AnalystResult
 from riskcrew.config import Faults, load_sources
 from riskcrew.evaluation.keys import ROOT, SCENARIOS, load_key
-from riskcrew.evaluation.score import Score, score
+from riskcrew.evaluation.score import Request, Score, score, score_request
 from riskcrew.graph import build_graph
 from riskcrew.nodes import make_nodes
 
 CASES = ROOT / "eval" / "cases"
+REQUESTS = ROOT / "eval" / "requests.yaml"
 RESULTS = ROOT / "results"
 
 
@@ -83,32 +84,47 @@ def simulator(vks_dir: Path, scenarios: list[str]) -> Iterator[str]:
         proc.wait(timeout=10)
 
 
-async def run_case(case: dict, vks_dir: Path) -> dict:
-    sources = load_sources()
-    with simulator(vks_dir, case["scenarios"]) as base_url:
-        sources.kaiterra.base_url = base_url
-        graph = build_graph(make_nodes(sources), faults=Faults())
-        started = time.monotonic()
-        state = await graph.ainvoke({"request": "Assess the indoor air quality risk this week."})
-        seconds = round(time.monotonic() - started, 1)
+async def _analyse(graph, request: str) -> tuple[dict, AnalystResult, float]:
+    started = time.monotonic()
+    state = await graph.ainvoke({"request": request})
+    seconds = round(time.monotonic() - started, 1)
     indoor = state["sections"]["indoor"]
     result = (
         AnalystResult.model_validate(indoor.data)
         if indoor.data
         else AnalystResult(findings=[], rooms_checked=[])
     )
+    return state, result, seconds
+
+
+async def run_case(case: dict, requests: list[Request], vks_dir: Path) -> tuple[dict, list[dict]]:
+    """The full report for a case, plus every request that runs on it."""
     keys = [load_key(name) for name in case["scenarios"]]
-    s = score(result, keys)
-    return {
-        "case": case["id"],
-        "scenarios": case["scenarios"],
-        "seconds": seconds,
-        "indoor_status": indoor.status,
-        "score": s.model_dump(mode="json") | {"recall": round(s.recall, 3)},
-        "findings": [f.model_dump(mode="json") for f in result.findings],
-        "data_gaps": result.data_gaps,
-        "report": state["report"].text,
-    }
+    sources = load_sources()
+    request_rows = []
+    with simulator(vks_dir, case["scenarios"]) as base_url:
+        sources.kaiterra.base_url = base_url
+        graph = build_graph(make_nodes(sources), faults=Faults())
+        for req in requests:
+            state, result, seconds = await _analyse(graph, req.text)
+            rs = score_request(result, keys, req, case["id"])
+            request_rows.append(
+                rs.model_dump(mode="json")
+                | {"recall": rs.recall, "precision": rs.precision, "seconds": seconds}
+            )
+            if req.id == "full-report":
+                s = score(result, keys)
+                row = {
+                    "case": case["id"],
+                    "scenarios": case["scenarios"],
+                    "seconds": seconds,
+                    "indoor_status": state["sections"]["indoor"].status,
+                    "score": s.model_dump(mode="json") | {"recall": round(s.recall, 3)},
+                    "findings": [f.model_dump(mode="json") for f in result.findings],
+                    "data_gaps": result.data_gaps,
+                    "report": state["report"].text,
+                }
+    return row, request_rows
 
 
 def summary(rows: list[dict]) -> str:
@@ -134,13 +150,42 @@ def summary(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def request_summary(rows: list[dict]) -> str:
+    def pct(v):
+        return "n/a" if v is None else f"{v:.2f}"
+
+    columns = ["Request", "Case", "Recall", "Precision", "Verdict", "Missed"]
+    lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
+    for r in rows:
+        verdict = (
+            "n/a" if r["verdict_ok"] is None else ("right" if r["verdict_ok"] else "wrong or none")
+        )
+        cells = [
+            r["request"], r["case"], pct(r["recall"]), pct(r["precision"]), verdict,
+            ", ".join(r["missed"]) or "none",
+        ]  # fmt: skip
+        lines.append("| " + " | ".join(str(c) for c in cells) + " |")
+    return "\n".join(lines)
+
+
+def load_requests() -> list[Request]:
+    return [Request.model_validate(r) for r in yaml.safe_load(REQUESTS.read_text())]
+
+
 async def run_all(vks_dir: Path, analyst: str = "baseline") -> Path:
     out = RESULTS / analyst
     out.mkdir(parents=True, exist_ok=True)
-    rows = []
+    requests = load_requests()
+    rows, request_rows = [], []
     for path in sorted(CASES.glob("*.yaml")):
-        row = await run_case(load_case(path), vks_dir)
+        case = load_case(path)
+        mine = [r for r in requests if case["id"] in r.cases]
+        row, req_rows = await run_case(case, mine, vks_dir)
         (out / f"{row['case']}.json").write_text(json.dumps(row, indent=2) + "\n")
         rows.append(row)
+        request_rows += req_rows
+    request_rows.sort(key=lambda r: ([q.id for q in requests].index(r["request"]), r["case"]))
     (out / "summary.md").write_text(summary(rows) + "\n")
+    (out / "requests.json").write_text(json.dumps(request_rows, indent=2) + "\n")
+    (out / "requests.md").write_text(request_summary(request_rows) + "\n")
     return out

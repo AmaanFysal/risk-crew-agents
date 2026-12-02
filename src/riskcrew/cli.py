@@ -52,6 +52,7 @@ def _eval(action: str, vks_dir: Path) -> None:
     else:
         out = asyncio.run(run.run_all(vks_dir))
         print((out / "summary.md").read_text())
+        print((out / "requests.md").read_text())
 
 
 def main(argv: list[str] | None = None) -> None:

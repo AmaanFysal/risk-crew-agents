@@ -1,0 +1,329 @@
+[
+  {
+    "request": "full-report",
+    "case": "clean",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "missed": [],
+    "findings": 5,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 1.0,
+    "seconds": 1.3
+  },
+  {
+    "request": "full-report",
+    "case": "lounge-module-swap",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "missed": [],
+    "findings": 6,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 1.0,
+    "seconds": 1.3
+  },
+  {
+    "request": "full-report",
+    "case": "lounge-offline-lunch",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Room1/co2/medium"
+    ],
+    "missed": [
+      "Lounge/pm25/medium"
+    ],
+    "findings": 6,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 0.8,
+    "precision": 1.0,
+    "seconds": 1.3
+  },
+  {
+    "request": "full-report",
+    "case": "room1-outliers",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "missed": [],
+    "findings": 5,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 1.0,
+    "seconds": 1.3
+  },
+  {
+    "request": "full-report",
+    "case": "room2-offline",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium"
+    ],
+    "missed": [],
+    "findings": 7,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 1.0,
+    "seconds": 1.3
+  },
+  {
+    "request": "full-report",
+    "case": "room3-drift",
+    "expected": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium",
+      "Room3/co2/high",
+      "Room3/rh/medium"
+    ],
+    "found": [
+      "Ensuite1/rh/medium",
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium",
+      "Room1/co2/medium",
+      "Room3/co2/high",
+      "Room3/rh/medium"
+    ],
+    "missed": [],
+    "findings": 7,
+    "off_topic": 0,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 1.0,
+    "seconds": 1.6
+  },
+  {
+    "request": "lounge-lunch",
+    "case": "clean",
+    "expected": [
+      "Lounge/co2/high"
+    ],
+    "found": [
+      "Lounge/co2/high"
+    ],
+    "missed": [],
+    "findings": 5,
+    "off_topic": 3,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.4,
+    "seconds": 0.7
+  },
+  {
+    "request": "lounge-lunch",
+    "case": "lounge-offline-lunch",
+    "expected": [
+      "Lounge/co2/high"
+    ],
+    "found": [
+      "Lounge/co2/high"
+    ],
+    "missed": [],
+    "findings": 6,
+    "off_topic": 2,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.6666666666666666,
+    "seconds": 0.7
+  },
+  {
+    "request": "open-windows",
+    "case": "clean",
+    "expected": [
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium"
+    ],
+    "found": [
+      "Lounge/co2/high",
+      "Lounge/co2/medium",
+      "Lounge/pm25/medium"
+    ],
+    "missed": [],
+    "findings": 5,
+    "off_topic": 2,
+    "verdict": null,
+    "verdict_ok": false,
+    "recall": 1.0,
+    "precision": 0.6,
+    "seconds": 0.7
+  },
+  {
+    "request": "sensor-problems",
+    "case": "lounge-module-swap",
+    "expected": [
+      "Lounge"
+    ],
+    "found": [
+      "Lounge"
+    ],
+    "missed": [],
+    "findings": 6,
+    "off_topic": 5,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.16666666666666666,
+    "seconds": 0.7
+  },
+  {
+    "request": "sensor-problems",
+    "case": "lounge-offline-lunch",
+    "expected": [
+      "Lounge"
+    ],
+    "found": [
+      "Lounge"
+    ],
+    "missed": [],
+    "findings": 6,
+    "off_topic": 4,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.3333333333333333,
+    "seconds": 0.7
+  },
+  {
+    "request": "sensor-problems",
+    "case": "room1-outliers",
+    "expected": [
+      "Room1"
+    ],
+    "found": [],
+    "missed": [
+      "Room1"
+    ],
+    "findings": 5,
+    "off_topic": 5,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 0.0,
+    "precision": 0.0,
+    "seconds": 0.7
+  },
+  {
+    "request": "sensor-problems",
+    "case": "room2-offline",
+    "expected": [
+      "Room2"
+    ],
+    "found": [
+      "Room2"
+    ],
+    "missed": [],
+    "findings": 7,
+    "off_topic": 5,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.2857142857142857,
+    "seconds": 0.7
+  },
+  {
+    "request": "sensor-problems",
+    "case": "room3-drift",
+    "expected": [
+      "Room3"
+    ],
+    "found": [],
+    "missed": [
+      "Room3"
+    ],
+    "findings": 7,
+    "off_topic": 7,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 0.0,
+    "precision": 0.0,
+    "seconds": 0.9
+  },
+  {
+    "request": "bedrooms-overnight",
+    "case": "clean",
+    "expected": [
+      "Room1/co2/medium"
+    ],
+    "found": [
+      "Room1/co2/medium"
+    ],
+    "missed": [],
+    "findings": 5,
+    "off_topic": 4,
+    "verdict": null,
+    "verdict_ok": null,
+    "recall": 1.0,
+    "precision": 0.2,
+    "seconds": 0.7
+  }
+]

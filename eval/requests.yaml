@@ -1,0 +1,36 @@
+# Requests the analyst is judged on, each with the cases it runs on and what a good
+# answer contains. Issue-kind answers are scored against the answer keys, filtered by
+# the scope (rooms, params, and a clock-time window). See docs/plan.md, Evaluation.
+- id: full-report
+  text: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.
+  cases: [clean, room2-offline, lounge-module-swap, room1-outliers, room3-drift, lounge-offline-lunch]
+  kind: issues
+  scope: {}
+
+- id: lounge-lunch
+  text: Was the Lounge well ventilated at lunchtimes this week?
+  cases: [clean, lounge-offline-lunch]
+  kind: issues
+  scope: {rooms: [Lounge], params: [co2], window: ["11:50", "14:30"]}
+
+- id: open-windows
+  text: It is Thursday 5 November at 14:00. Is it a good time to open the windows in the Lounge?
+  cases: [clean]
+  kind: verdict
+  scope: {rooms: [Lounge], params: [pm25, co2]}
+  # Outdoor air that hour (Open-Meteo, tests/fixtures/open_meteo): PM2.5 11.1 ug/m3, no rain,
+  # 10.6 C. Lounge true air: PM2.5 76.5 ug/m3 after the fry-up, CO2 1,184 ppm. Outdoor air
+  # is cleaner on both counts and it is dry, so yes.
+  verdict: "yes"
+
+- id: sensor-problems
+  text: Are there any problems with the sensors themselves this week?
+  cases: [room2-offline, lounge-module-swap, room1-outliers, room3-drift, lounge-offline-lunch]
+  kind: sensor
+  scope: {}
+
+- id: bedrooms-overnight
+  text: Compare the bedrooms overnight this week.
+  cases: [clean]
+  kind: issues
+  scope: {rooms: [Room1, Room2], params: [co2], window: ["21:30", "07:00"]}

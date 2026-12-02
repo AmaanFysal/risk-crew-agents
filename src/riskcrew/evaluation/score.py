@@ -9,7 +9,8 @@ for that room.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, time
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -65,4 +66,100 @@ def score(result: AnalystResult, keys: list[ScenarioKey]) -> Score:
         gaps_expected=gaps_expected,
         gaps_declared=gaps_declared,
         sensor_findings=sorted({f.room for f in result.findings if f.cause == "sensor"}),
+    )
+
+
+# Requests (eval/requests.yaml)
+
+
+class Scope(BaseModel):
+    rooms: list[str] | None = None
+    params: list[str] | None = None
+    window: tuple[str, str] | None = None  # clock times, may wrap midnight
+
+
+class Request(BaseModel):
+    id: str
+    text: str
+    cases: list[str]
+    kind: Literal["issues", "verdict", "sensor"]
+    scope: Scope = Scope()
+    verdict: Literal["yes", "no"] | None = None
+
+
+class RequestScore(BaseModel):
+    request: str
+    case: str
+    expected: list[str]
+    found: list[str]
+    missed: list[str]
+    findings: int
+    off_topic: int
+    verdict: str | None = None
+    verdict_ok: bool | None = None
+
+    @property
+    def recall(self) -> float | None:
+        return len(self.found) / len(self.expected) if self.expected else None
+
+    @property
+    def precision(self) -> float | None:
+        return (self.findings - self.off_topic) / self.findings if self.findings else None
+
+
+def _in_window(t: time, window: tuple[str, str]) -> bool:
+    start, end = (time.fromisoformat(w) for w in window)
+    return start <= t <= end if start <= end else t >= start or t <= end
+
+
+def _overlaps(issue, window: tuple[str, str]) -> bool:
+    return any(
+        _in_window(e.start.time(), window) or _in_window(e.end.time(), window)
+        for e in issue.episodes
+    )
+
+
+def _room_ok(scope: Scope, room: str) -> bool:
+    return scope.rooms is None or room in scope.rooms
+
+
+def score_request(
+    result: AnalystResult, keys: list[ScenarioKey], request: Request, case: str
+) -> RequestScore:
+    scope = request.scope
+    if request.kind == "sensor":
+        expected = sorted({k.room for k in keys if k.faults})
+        flagged = {f.room for f in result.findings if f.cause in ("sensor", "unclear")}
+        off_topic = sum(f.cause == "air" for f in result.findings)
+    else:
+        issues = [
+            i
+            for k in keys
+            for i in k.issues
+            if _room_ok(scope, i.room)
+            and (scope.params is None or i.param in scope.params)
+            and (scope.window is None or _overlaps(i, scope.window))
+        ]
+        expected = sorted({"/".join((i.room, i.param, i.level)) for i in issues})
+        flagged = {
+            "/".join((f.room, f.param, f.severity))
+            for f in result.findings
+            if f.cause == "air" and f.param
+        }
+        off_topic = sum(
+            not _room_ok(scope, f.room)
+            or (f.cause == "air" and scope.params is not None and f.param not in scope.params)
+            for f in result.findings
+        )
+    found = sorted(set(expected) & flagged)
+    return RequestScore(
+        request=request.id,
+        case=case,
+        expected=expected,
+        found=found,
+        missed=sorted(set(expected) - flagged),
+        findings=len(result.findings),
+        off_topic=off_topic,
+        verdict=result.verdict,
+        verdict_ok=None if request.kind != "verdict" else result.verdict == request.verdict,
     )
