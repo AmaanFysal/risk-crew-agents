@@ -29,3 +29,13 @@ What was decided at each phase and why. The plan is in [plan.md](plan.md).
 - **GuideSearch "not found" is an answer, not an error.** `found: false` comes back as a normal result, so the researcher can declare the gap.
 - **Location.** London, because the care home sim uses London weather.
 - **Recorded responses** are real (tests/fixtures/README.md). The GuideSearch ones cost two answer calls, about $0.03.
+
+## Phase 3: fixed analyst and scoring (2026-12-02)
+
+- **One set of rules, two uses.** `rules.py` defines the issues (CO2 above 1,500 ppm for 15 minutes; above 800 ppm for an hour without reaching 1,500; PM2.5 daily mean above 15 µg/m³; humidity above 60% for 15 minutes). The answer keys apply them to the true air, the fixed analyst to the sensor's readings. The minimum lengths keep single readings, such as the outliers, from counting.
+- **Answer keys are generated and committed.** `riskcrew eval keys` runs the simulator's generator with the seed `vks serve` uses (the scenario id) and writes `eval/keys/`. Scoring then needs no simulator. The keys also hold incidental issues the true air contains, such as the Lounge passing 800 ppm at supper.
+- **Scoring.** An issue is found when a finding names its room, parameter and level with cause "air"; day recall is the share of its days named; any other air finding is a false alarm. A lost-data fault counts as declared when the analyst lists a gap for the room.
+- **Findings cite evidence.** Each finding lists the ids of the computed results behind it, and the figure check confirms every number in the claim appears in them (dates, times and parameter names are skipped). A finding that fails marks the indoor section low confidence. The fixed analyst passes by construction; the check is there for the agent.
+- **The handshake time is not a restart time.** The API's handshake changes on a power-on and on a network reconnect, so the analyst says "last connected (a restart or reconnection)".
+- **The writer adds no figures.** Each worker writes its own section from its own evidence; the writer joins them and declares gaps. An LLM writer comes in phase 5.
+- **Result: the baseline is near perfect on these cases.** It finds 5 of 5 issues with no false alarms in all four cases, declares Room 2's 19-hour gap, and notes the Lounge sensor's restart. The one miss is in the module-swap case: the Lounge's supper CO2 only just passes 800 ppm (peaks of 870 to 910), and after the swap two of those evenings read below it, so day recall for that issue is 0.67. Detection on these cases is mostly a solved problem for fixed rules, because the keys come from the same rules and the sensor's error is small. Phase 4 has to be judged on what the rules cannot do (see the plan's open questions).

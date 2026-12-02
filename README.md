@@ -2,7 +2,20 @@
 
 A LangGraph pipeline that writes a weekly indoor air quality risk report for a care home. A planner, a data analyst agent, a guidance researcher and an outdoor data fetcher work in parallel; a writer drafts the report and a judge checks it. Any worker can be made to fail, and the report still comes out with the gap declared.
 
-Status: phases 0 and 1 of 7. The graph, recovery paths and checkpointing work with stub nodes; no real data or LLM calls yet. The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+Status: phases 0 to 3 of 7. The pipeline runs end to end on the simulator with a fixed (rule-based) analyst and real outdoor data; the planner, guidance researcher and judge are still stubs, and there are no LLM calls yet. The plan is in [docs/plan.md](docs/plan.md) and the decisions so far in [docs/decisions.md](docs/decisions.md).
+
+## Results so far
+
+The fixed analyst against the answer keys (`riskcrew eval run`, `results/baseline/`):
+
+| Case | Issues found | False alarms | Day recall | Gap declared |
+|---|---|---|---|---|
+| clean | 5 of 5 | 0 | 1.00 | n/a |
+| Room 2 offline 20 h | 5 of 5 | 0 | 1.00 | yes |
+| Lounge module swap | 5 of 5 | 0 | 0.93 | n/a |
+| Room 1 outliers | 5 of 5 | 0 | 1.00 | n/a |
+
+The answer keys apply the same rules to the true air, so this mostly measures the sensor's error, which is small. See [docs/decisions.md](docs/decisions.md).
 
 ## Quick start
 
@@ -10,13 +23,15 @@ Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-uv run riskcrew run
+uv run riskcrew run --stub      # stub nodes: no simulator or network needed
 ```
+
+With the simulator serving the week on port 8790 (see Sensor data below), `uv run riskcrew run` writes the real report. `uv run riskcrew eval run --vks-dir <simulator checkout>` runs and scores every case.
 
 Make a worker fail and see the report come out with the gap declared:
 
 ```bash
-RISKCREW_FAULTS="outdoor=error" uv run riskcrew run
+RISKCREW_FAULTS="outdoor=error" uv run riskcrew run --stub
 ```
 
 Faults are `error` or `timeout`, set per worker (`analyst`, `researcher`, `outdoor`) in `config/faults.yaml` or `RISKCREW_FAULTS`.

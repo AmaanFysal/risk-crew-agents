@@ -233,7 +233,7 @@ src/riskcrew/
   api.py              FastAPI: POST /runs, GET /runs/{id}
 app/streamlit_app.py  normal vs fault run side by side
 config/               thresholds.yaml, faults.yaml, rubric.yaml
-eval/                 cases/, run_eval.py, inject_defects.py
+eval/                 cases/ and keys/ (answer keys); code in src/riskcrew/evaluation/
 results/              committed eval outputs
 docs/                 plan.md, decisions.md
 tests/
@@ -248,7 +248,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | 0 | Care home week scenarios | Done 2026-12-02: seven scenario files in `data/scenarios/`, served by the unchanged simulator; planted issues tested. Answer key files come with phase 3 |
 | 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
 | 2 | Clients | Done 2026-12-02: Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
-| 3 | Fixed analyst and scoring | Baseline analyst, simple writer, figure check, `run_eval.py` scores issue recall and false alarms. First end-to-end report |
+| 3 | Fixed analyst and scoring | Done 2026-12-02: fixed analyst, simple writer, figure check, answer keys and `riskcrew eval run` scoring issue recall, false alarms, day recall and declared gaps. First end-to-end report. The baseline scores 5 of 5 with no false alarms on every case (see decisions.md) |
 | 4 | Agent analyst | Tools, tool loop, budget, findings schema, re-prompt on failed figure check. Eval 1 run and results committed |
 | 5 | Planner, researcher, judge | Five request types, researcher agent over GuideSearch, judge with rubric, partial re-run loop with cap. Eval 3 and 4 run |
 | 6 | Faults | Every fault in the table injectable from config and recovering as described. Crash and resume test. Eval 2 run |
@@ -261,3 +261,4 @@ Phase 3 comes before the agent so there is a working report and a score to beat 
 1. The humidity threshold and its source.
 2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
 3. LangSmith account and project name for traces.
+4. What the agent analyst is measured on, since the fixed analyst already finds every planted issue with no false alarms (phase 3). Candidates: requests the fixed analyst cannot answer (one room, a time window, "is it safe to open the windows"), explaining causes (a shut door at lunch, occupancy), cases where the rules fail (an issue just under a threshold, a sensor fault that looks like air), and cost and time for the same result.
