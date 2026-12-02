@@ -8,6 +8,7 @@ send the answer back once with the problems before failing findings are dropped.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -18,7 +19,7 @@ from riskcrew.analyst.models import AnalystResult, Finding
 from riskcrew.analyst.tools import SUBMIT, TOOLS, AnalystTools, ToolError
 from riskcrew.clients.errors import UpstreamRejected, UpstreamUnavailable
 from riskcrew.figure_check import check_findings, check_text
-from riskcrew.rules import Thresholds
+from riskcrew.rules import Thresholds, known_figures
 
 # Per million tokens: input, output. Haiku 5.5's rate for prompts up to 100K tokens;
 # the loop keeps prompts well under that. Cache writes cost 1.25x input, reads 0.1x.
@@ -45,6 +46,7 @@ class AgentStats(BaseModel):
     cache_write_tokens: int = 0
     cache_read_tokens: int = 0
     resubmits: int = 0
+    figure_problems: list[str] = []
     dropped_findings: int = 0
 
     @property
@@ -80,8 +82,11 @@ def system_prompt(rooms: str, begin: datetime, end: datetime, t: Thresholds, bud
 
 
 def _finding(raw: dict) -> Finding:
-    # Tools label days "2026-11-05 Thu"; keep the date.
-    return Finding.model_validate({**raw, "days": [d[:10] for d in raw.get("days", [])]})
+    # Tools label days "2026-11-05 Thu"; keep the date. Models sometimes describe the
+    # evidence ("ev_04: find_exceedances ..."); keep the ids.
+    evidence = [m for e in raw.get("evidence", []) for m in re.findall(r"ev_\d+", e)]
+    days = [d[:10] for d in raw.get("days", [])]
+    return Finding.model_validate({**raw, "days": days, "evidence": evidence})
 
 
 async def run_agent(
@@ -98,6 +103,7 @@ async def run_agent(
     rooms = ", ".join(sorted(tools.devices))
     system = system_prompt(rooms, tools.begin, tools.end, thresholds, budget)
     messages: list[dict] = [{"role": "user", "content": request}]
+    known = known_figures(thresholds)
     submitted: dict | None = None
     final_problems: dict[int, list[str]] = {}
     stopped = "done"
@@ -145,10 +151,11 @@ async def run_agent(
                         }
                     )
                     continue
-                problems = check_findings(findings, tools.evidence)
-                answer_problems = check_text(call.input["answer"], tools.evidence)
+                problems = check_findings(findings, tools.evidence, known)
+                answer_problems = check_text(call.input["answer"], tools.evidence, known)
                 if answer_problems:
                     problems[-1] = answer_problems
+                stats.figure_problems += [f"{i}: {x}" for i, ps in problems.items() for x in ps]
                 if problems and stats.resubmits == 0:
                     stats.resubmits += 1
                     text = "\n".join(

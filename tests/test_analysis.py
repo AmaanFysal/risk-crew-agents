@@ -277,3 +277,18 @@ def test_sensor_request_and_verdict():
     assert score_request(
         result.model_copy(update={"verdict": "yes"}), [_lounge_key()], verdict, "c"
     ).verdict_ok
+
+
+def test_years_and_known_figures():
+    assert figures("On Thu 5 Nov 2026, and in Nov 2026, CO2 hit 1942 ppm.") == ["1942"]
+    ev = {"ev_01": Evidence(id="ev_01", tool="t", result={"peak": 1942})}
+    f = Finding(
+        room="L",
+        param="co2",
+        claim="Above 800 ppm, peak 1942 ppm.",
+        evidence=["ev_01"],
+        cause="air",
+        severity="medium",
+    )
+    assert check_finding(f, ev) == ["figure 800 is not in the cited evidence"]
+    assert check_finding(f, ev, known=[800]) == []

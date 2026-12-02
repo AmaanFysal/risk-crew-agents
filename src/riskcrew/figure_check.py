@@ -14,7 +14,7 @@ from riskcrew.analyst.models import Evidence, Finding
 _DATE_OR_TIME = re.compile(
     r"\d{4}-\d{2}-\d{2}(T[\d:]+Z?)?"  # ISO dates and timestamps
     r"|\b\d{1,2}:\d{2}\b"  # clock times
-    r"|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*"  # 5 Nov
+    r"|\b(\d{1,2} )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*( \d{4})?"  # 5 Nov 2026
     r"|\b(PM2\.5|PM10|PM1|CO2)\b",  # parameter names
     re.IGNORECASE,
 )
@@ -46,10 +46,16 @@ def _matches(figure: str, values: list[float]) -> bool:
     return any(round(v, decimals) == target for v in values)
 
 
-def check_finding(finding: Finding, evidence: dict[str, Evidence]) -> list[str]:
-    """Problems with one finding; empty when every figure is backed."""
+def check_finding(
+    finding: Finding, evidence: dict[str, Evidence], known: Iterable[float] = ()
+) -> list[str]:
+    """Problems with one finding; empty when every figure is backed.
+
+    `known` holds figures that need no evidence: the thresholds and rule lengths
+    the analysis is told to use.
+    """
     problems = [f"cites unknown evidence {e}" for e in finding.evidence if e not in evidence]
-    values = [
+    values = [*known] + [
         n
         for e in finding.evidence
         if e in evidence
@@ -61,18 +67,21 @@ def check_finding(finding: Finding, evidence: dict[str, Evidence]) -> list[str]:
     return problems
 
 
-def check_findings(findings: list[Finding], evidence: list[Evidence]) -> dict[int, list[str]]:
+def check_findings(
+    findings: list[Finding], evidence: list[Evidence], known: Iterable[float] = ()
+) -> dict[int, list[str]]:
     """Problems keyed by finding index, only for findings that have any."""
     by_id = {e.id: e for e in evidence}
+    known = list(known)
     out = {}
     for i, f in enumerate(findings):
-        problems = check_finding(f, by_id)
+        problems = check_finding(f, by_id, known)
         if problems:
             out[i] = problems
     return out
 
 
-def check_text(text: str, evidence: list[Evidence]) -> list[str]:
+def check_text(text: str, evidence: list[Evidence], known: Iterable[float] = ()) -> list[str]:
     """Problems with free text, such as the answer: its figures may come from any evidence."""
-    values = [n for e in evidence for n in _numbers([e.args, e.result])]
+    values = [*known] + [n for e in evidence for n in _numbers([e.args, e.result])]
     return [f"figure {f} is not in any evidence" for f in figures(text) if not _matches(f, values)]

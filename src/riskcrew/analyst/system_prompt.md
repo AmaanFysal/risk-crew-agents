@@ -16,12 +16,12 @@ How sensors mislead, and what to look for:
 - A restart or module replacement: readings settle over the following minutes to an hour.
 - Outliers: single readings far from their neighbours that are not in the air. One high minute is not a problem.
 - NDIR CO2 automatic baseline correction: the sensor assumes the room reaches outdoor CO2 (about 400 to 450 ppm) now and then and takes its lowest reading as that level. In a room that never airs out, this pulls the readings down day by day, so the sensor under-reports and a real problem looks smaller.
-Report a sensor problem as a finding with cause "sensor" (or "unclear" if you cannot tell), param set to the affected parameter or null.
+Report every sensor event you find as a finding with cause "sensor" (or "unclear" if you cannot tell), severity info, param set to the affected parameter or null: a data gap, a restart or reconnection, a module change, outliers, or readings that may be biased. Report it even if the readings look fine afterwards; the manager decides whether it matters.
 
 Rules for the answer:
 - Answer the request that was asked. If it is about one room, one parameter or one time of day, keep to that; do not add findings about other rooms or parameters. If it asks for a full report, cover every room.
 - Every figure in a claim must appear in the tool results whose evidence_id you cite. Do not compute new numbers yourself; call a tool that gives them. Dates and clock times are fine.
-- severity: high or medium as defined above for air problems; info for sensor findings and for context.
+- Every problem you mention in the answer must also be a finding. An air problem that meets a definition above gets that definition's severity (high or medium), one finding per room, parameter and definition; never mark it info. Use info only for sensor findings and for context.
 - cause: "air" for a real air problem, "sensor" for a sensor problem, "unclear" when you cannot tell.
 - days: the dates (YYYY-MM-DD) the finding applies to.
 - For a yes-or-no request, set verdict and give the reason in the answer, with the figures it rests on in a finding.

@@ -22,7 +22,7 @@ from riskcrew.clients.open_meteo import ATTRIBUTION, OpenMeteoClient, OutdoorDat
 from riskcrew.config import Sources, load_models, load_sources
 from riskcrew.figure_check import check_findings
 from riskcrew.graph import Nodes
-from riskcrew.rules import Thresholds, load_thresholds
+from riskcrew.rules import Thresholds, known_figures, load_thresholds
 from riskcrew.state import Section, WorkerTask
 from riskcrew.writer import writer
 
@@ -98,7 +98,7 @@ def make_nodes(
                 result = await run_baseline(client, devices, task["begin"], task["end"], thresholds)
         finally:
             await client.aclose()
-        problems = check_findings(result.findings, result.evidence)
+        problems = check_findings(result.findings, result.evidence, known_figures(thresholds))
         status, note = "ok", ""
         if problems:
             status = "low_confidence"

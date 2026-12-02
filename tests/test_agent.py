@@ -257,3 +257,11 @@ async def test_answer_figures_are_checked_too():
     feedback = llm.requests[2]["messages"][-1]["content"][0]["content"]
     assert "answer: figure 999" in feedback
     assert stats.resubmits == 1 and result.answer == "Lunch is poorly ventilated."
+
+
+async def test_described_evidence_ids_are_reduced_to_ids():
+    described = finding(GOOD, evidence=["ev_01: find_exceedances Lounge co2 >1500"])
+    llm = ScriptedLLM(turn(tool_use(*EXCEED, "t1")), turn(submit([described])))
+    result, stats = await run_agent(llm, make_tools(), "r", load_thresholds())
+    assert result.findings[0].evidence == ["ev_01"]
+    assert stats.resubmits == 0

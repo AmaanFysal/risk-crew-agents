@@ -174,3 +174,17 @@ def find_issues(room: str, series: dict[str, Series], t: Thresholds) -> list[Iss
             )
         )
     return issues
+
+
+def known_figures(t: Thresholds) -> list[float]:
+    """Figures an analyst may quote without evidence: the thresholds and rule lengths."""
+    return [
+        t.co2_well_ventilated.value,
+        t.co2_poor.value,
+        t.pm25_daily.value,
+        t.rh_high.value,
+        *MIN_MINUTES.values(),
+        1,
+        15,
+        60,
+    ]
