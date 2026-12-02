@@ -1,0 +1,122 @@
+{
+  "id": "care-week-room2-offline",
+  "description": "Room 2's week (the care-week-room2 scenario with only the sensor changed) with the sensor's network down for 20 hours from Thursday 06:00. It keeps its last hour of readings and sends them on reconnection; the rest is lost.",
+  "start": "2026-11-02T00:00:00Z",
+  "durationMinutes": 10080,
+  "room": {
+    "id": "Room2",
+    "floorAreaM2": 19,
+    "ceilingHeightM": 2.4,
+    "baseAch": 0.25
+  },
+  "initial": {
+    "doorOpen": true
+  },
+  "daily": [
+    {
+      "at": "02:00",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 1
+    },
+    {
+      "at": "02:05",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 0
+    },
+    {
+      "at": "07:00",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "seated",
+      "count": 1
+    },
+    {
+      "at": "07:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "07:50",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "09:30",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "seated",
+      "count": 0
+    },
+    {
+      "at": "19:30",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "seated",
+      "count": 1
+    },
+    {
+      "at": "21:00",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "21:20",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "21:30",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "sleeping",
+      "count": 1
+    }
+  ],
+  "jitter": true,
+  "timeline": [
+    {
+      "atMinutes": 0,
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "sleeping",
+      "count": 1
+    }
+  ],
+  "device": {
+    "events": [
+      {
+        "atMinutes": 4680,
+        "kind": "network",
+        "online": false
+      },
+      {
+        "atMinutes": 5880,
+        "kind": "network",
+        "online": true
+      }
+    ]
+  }
+}

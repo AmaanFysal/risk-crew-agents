@@ -1,0 +1,78 @@
+{
+  "id": "care-week-ensuite1",
+  "description": "A week in the Room 1 en-suite: an assisted shower every morning with the door shut and the fan off, so humidity passes 70%, then the fan and the open door dry it within two hours.",
+  "start": "2026-11-02T00:00:00Z",
+  "durationMinutes": 10080,
+  "room": {
+    "id": "Ensuite1",
+    "floorAreaM2": 3,
+    "ceilingHeightM": 2.4,
+    "baseAch": 1.0,
+    "doorOpenAch": 2.0,
+    "fanAch": 8
+  },
+  "initial": {
+    "doorOpen": true
+  },
+  "daily": [
+    {
+      "at": "07:10",
+      "type": "door",
+      "open": false
+    },
+    {
+      "at": "07:15",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "07:15",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 1
+    },
+    {
+      "at": "07:15",
+      "type": "shower",
+      "minutes": 12,
+      "waterGPerMin": 15
+    },
+    {
+      "at": "07:30",
+      "type": "occupants",
+      "group": "resident",
+      "who": "resident",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "07:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 0
+    },
+    {
+      "at": "07:35",
+      "type": "fan",
+      "open": true
+    },
+    {
+      "at": "08:05",
+      "type": "fan",
+      "open": false
+    },
+    {
+      "at": "08:10",
+      "type": "door",
+      "open": true
+    }
+  ],
+  "jitter": true
+}

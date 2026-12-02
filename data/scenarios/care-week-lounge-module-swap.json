@@ -1,0 +1,187 @@
+{
+  "id": "care-week-lounge-module-swap",
+  "description": "The Lounge's week (the care-week-lounge scenario with only the sensor changed) with the sensor losing power for 15 minutes on Wednesday at 10:00 and both modules replaced that afternoon (warm-up on): readings settle over each warm-up.",
+  "start": "2026-11-02T00:00:00Z",
+  "durationMinutes": 10080,
+  "room": {
+    "id": "Lounge",
+    "floorAreaM2": 52.25,
+    "ceilingHeightM": 2.4,
+    "baseAch": 0.4
+  },
+  "initial": {
+    "doorOpen": true
+  },
+  "daily": [
+    {
+      "at": "09:30",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 4
+    },
+    {
+      "at": "09:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 1
+    },
+    {
+      "at": "11:50",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 6
+    },
+    {
+      "at": "11:50",
+      "type": "door",
+      "open": false
+    },
+    {
+      "at": "12:10",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 2
+    },
+    {
+      "at": "12:15",
+      "type": "occupants",
+      "group": "visitor",
+      "who": "visitor",
+      "activity": "seated",
+      "count": 1
+    },
+    {
+      "at": "13:30",
+      "type": "occupants",
+      "group": "visitor",
+      "who": "visitor",
+      "activity": "seated",
+      "count": 0
+    },
+    {
+      "at": "13:30",
+      "type": "door",
+      "open": true
+    },
+    {
+      "at": "13:30",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 4
+    },
+    {
+      "at": "13:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 1
+    },
+    {
+      "at": "15:00",
+      "type": "cooking",
+      "minutes": 10,
+      "pm25MgPerMin": 0.5
+    },
+    {
+      "at": "17:30",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 6
+    },
+    {
+      "at": "17:30",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "care",
+      "count": 2
+    },
+    {
+      "at": "18:45",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 3
+    },
+    {
+      "at": "18:45",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 1
+    },
+    {
+      "at": "21:00",
+      "type": "occupants",
+      "group": "residents",
+      "who": "resident",
+      "activity": "seated",
+      "count": 0
+    },
+    {
+      "at": "21:00",
+      "type": "occupants",
+      "group": "staff",
+      "who": "staff",
+      "activity": "light",
+      "count": 0
+    }
+  ],
+  "jitter": true,
+  "timeline": [
+    {
+      "atMinutes": 5040,
+      "type": "cooking",
+      "minutes": 30,
+      "pm25MgPerMin": 3
+    }
+  ],
+  "device": {
+    "conditions": {
+      "warmUp": {
+        "enabled": true
+      }
+    },
+    "moduleLifetimePct": [
+      6,
+      9
+    ],
+    "events": [
+      {
+        "atMinutes": 3480,
+        "kind": "power",
+        "on": false
+      },
+      {
+        "atMinutes": 3495,
+        "kind": "power",
+        "on": true
+      },
+      {
+        "atMinutes": 3720,
+        "kind": "replace-module",
+        "bay": 0
+      },
+      {
+        "atMinutes": 3750,
+        "kind": "replace-module",
+        "bay": 1
+      }
+    ]
+  }
+}

@@ -50,7 +50,7 @@ Prices per million tokens (input / output): Haiku 5.5 $0.10 / $0.50 (prompts up 
 The planner only has a real job if requests vary. The request set:
 
 1. "Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions." (all rooms, all workers)
-2. "Was the dining room well ventilated at lunchtimes this week?" (one room, CO2 only, guidance needed)
+2. "Was the Lounge well ventilated at lunchtimes this week?" (one room, CO2 only, guidance needed)
 3. "Is it a good day to open the windows in the lounge?" (outdoor data first, indoor current state, no weekly trend)
 4. "Any sensor problems I should know about?" (device health only, no guidance)
 5. "Compare the bedrooms overnight." (several rooms, one time window)
@@ -133,27 +133,34 @@ Built in to LangGraph: timeouts, retry with backoff, checkpoint and resume. Writ
 
 ## Data
 
-### Indoor: virtual-kaiterra-sensor
+### Indoor: virtual-kaiterra-sensor, unchanged
 
-Run as a separate process: `pnpm -s vks serve --scenario <id> ... --key demo`. RiskCrew reads it over HTTP like a real Kaiterra installation.
+The simulator is used as it is. Its `vks serve` takes scenario files by path and serves one virtual Sensedge Mini per scenario through a Kaiterra-compatible API, so the week's scenarios live in this repo (`data/scenarios/`) and the simulator needs no change:
 
-New work in that repo (its own spec-driven change, under its workstream rules): a care home week scenario set, 7 days from Mon 2026-11-02, one scenario per room.
+```bash
+pnpm -s vks serve --key demo --scenario <riskcrew>/data/scenarios/care-week-lounge.json --scenario ...
+```
 
-| Room | Planted issue |
+Seven scenarios, all Mon 2026-11-02 00:00 to Mon 2026-11-09 00:00, rooms and meal times from the care home sim. The Lounge is also the dining room; there is no separate one.
+
+| Scenario | Room | Planted issue |
+|---|---|---|
+| `care-week-lounge` | Lounge | CO2 above 1,500 ppm at every lunch (door shut from 11:50) and at no other time; toast at afternoon tea; a Thursday fry-up is the week's PM2.5 peak |
+| `care-week-room1` | Room 1 | CO2 above 1,000 ppm for hours every night with the door shut |
+| `care-week-room2` | Room 2 | None (control room) |
+| `care-week-ensuite1` | En-suite 1 | Humidity above 70% after every morning shower |
+
+Sensor-fault versions: the healthy scenario with only `device` added. The simulator keeps healthy readings in their spec envelope, so a sensor cannot drift into a false alarm; the faults it can produce are:
+
+| Scenario | Fault |
 |---|---|
-| Dining room | CO2 above 1,500 ppm at lunch on weekdays (door closed, full occupancy); one long cooking PM2.5 event on Thursday |
-| Lounge | Short PM2.5 spikes during afternoon toast; CO2 fine |
-| Bedroom 1 | Overnight CO2 above 1,000 ppm with door closed |
-| Bedroom 2 | No issue (control room) |
-| Ensuite | Humidity above 70% after showers |
+| `care-week-room2-offline` | Network down for 20 hours; the last hour is backfilled, the rest is missing and must be declared |
+| `care-week-lounge-module-swap` | Power cut and both modules swapped, with warm-up offsets |
+| `care-week-room1-outliers` | Single readings far outside the envelope that are not in the air |
 
-Sensor-fault variants of the same week, using the simulator's existing device events:
+The simulator seeds jitter with the scenario id, so a fault version follows its healthy scenario's routine with slightly different numbers. `tests/test_scenarios.py` checks each planted issue and fault on the simulator's output when `VKS_DIR` points at a checkout (it skips otherwise).
 
-- dining room sensor with drift that reads high (a false CO2 problem),
-- bedroom 2 sensor with a dropout day (missing data, must be declared),
-- lounge sensor with a power cycle and module swap mid-week.
-
-Each variant has 3 seeds. The answer key (`eval/cases/*.yaml`) lists for each case the true issues (room, parameter, time window, cause) and the sensor faults, taken from the scenario files and the simulator's ground truth side channel.
+The answer key (`eval/cases/*.yaml`) lists for each case the true issues (room, parameter, time window, cause) and the sensor faults, taken from the scenario files, the generated true air and the simulator's side channel.
 
 ### Outdoor: Open-Meteo
 
@@ -238,7 +245,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 
 | # | Phase | Done when |
 |---|---|---|
-| 0 | Care home week scenarios in virtual-kaiterra-sensor | `vks serve` serves 5 rooms for 7 days; clean and 3 fault variants; answer key files exist |
+| 0 | Care home week scenarios | Done 2026-12-02: seven scenario files in `data/scenarios/`, served by the unchanged simulator; planted issues tested. Answer key files come with phase 3 |
 | 1 | Skeleton | uv project, state models, graph with stub nodes, SqliteSaver, CI green. Done 2026-12-02; the fake LLM moves to the first phase with an LLM node |
 | 2 | Clients | Kaiterra, Open-Meteo (with cache) and GuideSearch clients, tested against recorded responses |
 | 3 | Fixed analyst and scoring | Baseline analyst, simple writer, figure check, `run_eval.py` scores issue recall and false alarms. First end-to-end report |
@@ -253,5 +260,4 @@ Phase 3 comes before the agent so there is a working report and a score to beat 
 
 1. The humidity threshold and its source.
 2. Whether to add PM2.5 guidance to the GuideSearch corpus or keep the gap as the honesty case.
-3. Whether phase 0 is done in virtual-kaiterra-sensor now or with fixed CSV exports first. The repo's plug-in adapter is on hold, but the scenario format and `serve` already exist.
-4. LangSmith account and project name for traces.
+3. LangSmith account and project name for traces.
