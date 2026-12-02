@@ -8,7 +8,7 @@ What was decided at each phase and why. The plan is in [plan.md](plan.md).
 - **Retry only what can recover.** Workers retry on `ConnectionError` and LangGraph's `NodeTimeoutError`, three attempts with exponential backoff and jitter. A `ValueError` or other bug fails at once, since another attempt gives the same result. LangGraph's default predicate does not retry `RuntimeError` or `OSError`, so the predicate is set explicitly.
 - **Injected faults are `ConnectionError`s.** The `error` fault stands in for a failed upstream call, so it goes through the same retry path a real one would. The `timeout` fault hangs until the node's timeout cancels it.
 - **A worker that runs out of retries does not fail the run.** Its error handler records the section as `missing` with the reason, and the writer declares the gap in the report.
-- **Rejection cap.** `max_rejections: 2` means the second rejection releases the report with its open issues listed, so there is at most one re-plan. The brief's "hard stop after 2 rejections" is read this way.
+- **Rejection cap.** `max_rejections: 2` means the second rejection releases the report with its open issues listed, so there is at most one re-plan. One second chance is enough to fix a weak section; a third pass would mostly repeat the second at the judge's cost, and a report that still fails is more useful released with its problems listed than held back.
 - **Workers are async.** LangGraph 1.2 supports per-node timeouts only on async nodes.
 - **No fake LLM yet.** The stubs make no LLM calls, so the fake LLM arrives with the first real LLM node.
 
@@ -46,7 +46,7 @@ What was decided at each phase and why. The plan is in [plan.md](plan.md).
 - **Five requests with expected answers** (`eval/requests.yaml`): the full report, the Lounge at lunchtimes, whether to open the Lounge windows at Thu 14:00, sensor problems, and the bedrooms overnight. The windows answer is "yes": outdoor PM2.5 that hour was 11.1 µg/m³ with no rain, against 76.5 µg/m³ and 1,184 ppm CO2 in the Lounge after Thursday's fry-up.
 - **Scored in code where the answer is structured.** Recall of the in-scope issues from the answer keys (filtered by room, parameter and a clock-time window), precision as the share of findings in scope, and the yes/no verdict. Free-text parts (a cause explained, a warning given) wait for the judge in phase 5.
 - **What the fixed analyst scores.** It still finds every issue except where the data is lost (the Lounge's Thursday PM2.5 in the outage case), but because it ignores the request its precision on scoped questions is 0.17 to 0.67, it gives no verdict to the windows question, and it misses the outlier and drift sensor problems entirely (sensor recall 0 on those cases). These are the gaps the agent has to close.
-- **Phases reordered.** After the agent (phase 4), the fault demo (6) and the interface and write-up (7) come before the planner, researcher and judge (5), so the brief's main demo works early and the project stays a fault-tolerant pipeline first.
+- **Phases reordered.** After the agent (phase 4), the fault demo (6) and the interface and write-up (7) come before the planner, researcher and judge (5). Four phases in, the evaluation work had grown and the fault demo, the part that shows the pipeline surviving a failure, still could not be shown; doing it next keeps the project a fault-tolerant pipeline first.
 
 ## Phase 4: agent analyst (2026-12-02)
 

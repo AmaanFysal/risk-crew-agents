@@ -2,7 +2,7 @@
 
 [Home](Home.md)
 
-The brief behind this project was a pipeline that keeps working when one agent fails, and a demo that shows it. Every fault below can be switched on from `config/faults.yaml` or the `RISKCREW_FAULTS` environment variable, for example `RISKCREW_FAULTS="outdoor=error,analyst=bad_output"`. Each switch accepts only the modes it supports, so a typo fails at start-up rather than doing nothing.
+Surviving a failed worker is what this project is about, and it has to be something you can watch happen, not just a claim. Every fault below can be switched on from `config/faults.yaml` or the `RISKCREW_FAULTS` environment variable, for example `RISKCREW_FAULTS="outdoor=error,analyst=bad_output"`. Each switch accepts only the modes it supports, so a typo fails at start-up rather than doing nothing.
 
 ## The switches
 

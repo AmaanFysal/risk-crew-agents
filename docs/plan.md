@@ -277,7 +277,7 @@ Each phase ends with tests passing and a short entry in `docs/decisions.md`.
 | 7 | Interface and write-up | Done 2026-12-02: Streamlit side by side (a normal run and a fault run), FastAPI, LangSmith traces with screenshots, README with the graph, results tables and fault instructions |
 | 5 | Planner, researcher, judge | Done 2026-12-02: LLM planner (replaces the router), GuideSearch researcher (no agent), LLM writer, Sonnet judge with the re-run loop. Planner check 15 of 15, judge check 33 of 33. Not done, for lack of API credit: the full-pipeline re-run of the analyst and recovery evals, and the judge-scored parts of eval 1 |
 
-Phases run in the order of the table. Phase 3 comes before the agent so there is a working report and a score to beat. Phases 6 and 7 come before 5 so the brief's main demo (a live run with a fault switched on, the recovery visible in the trace and the report) works as early as possible; the planner, researcher and judge then replace their stubs inside a pipeline that already demonstrates.
+Phases run in the order of the table. Phase 3 comes before the agent so there is a working report and a score to beat. Phases 6 and 7 come before 5 because the main thing this project has to show is a live run with a fault switched on, the recovery visible in the trace and the report. Getting that working early matters more than the remaining LLM nodes, which can then replace their stubs inside a pipeline that already demonstrates it.
 
 ## Open questions
 
