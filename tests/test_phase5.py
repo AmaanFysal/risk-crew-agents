@@ -171,6 +171,20 @@ async def test_writer_with_an_unbacked_figure_falls_back():
     assert out["events"][0].kind == "fallback"
 
 
+async def test_writer_numbering_its_own_actions_is_not_a_figure():
+    draft = Draft(
+        summary="The Lounge peaked at 1942 ppm.",
+        actions=[
+            Action(action="Ventilate at lunch.", reason="CO2 above 1500 ppm.", guidance=["G1"]),
+            Action(action="Check the fan.", reason="Peaks of 1942 ppm.", guidance=[]),
+            Action(action="Open the door.", reason="CO2 above 1500 ppm.", guidance=["G1"]),
+        ],
+    )
+    out = await make_writer(factory(FakeParser(draft)), "m", "low", [1500])(_state())
+    assert "3. **Open the door.**" in out["report"].text
+    assert "events" not in out
+
+
 async def test_writer_failure_falls_back():
     out = await make_writer(factory(FakeParser(RuntimeError("timeout"))), "m", "low", [])(_state())
     assert out["report"].flags[-1].startswith("writer: fallback")

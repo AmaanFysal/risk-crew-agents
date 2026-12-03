@@ -118,7 +118,9 @@ def make_writer(llm_factory: Any, model: str, effort: str, known: list[float]):
             i, o = PRICES.get(model, (0.0, 0.0))
             cost = (response.usage.input_tokens * i + response.usage.output_tokens * o) / 1e6
             text = render(draft)
-            bad = unbacked_figures(text, sections + " " + " ".join(base.flags), known)
+            # Check what the model wrote, not the list numbers render() adds.
+            written = " ".join([draft.summary, *(f"{a.action} {a.reason}" for a in draft.actions)])
+            bad = unbacked_figures(written, sections + " " + " ".join(base.flags), known)
             if bad:
                 raise ValueError(f"figures not in the sections: {', '.join(bad)}")
         except Exception as e:
