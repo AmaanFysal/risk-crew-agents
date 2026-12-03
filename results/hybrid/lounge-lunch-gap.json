@@ -1,0 +1,39 @@
+{
+  "request": "lounge-lunch",
+  "case": "lounge-offline-lunch",
+  "expected": [
+    "Lounge/co2/high"
+  ],
+  "found": [
+    "Lounge/co2/high"
+  ],
+  "missed": [],
+  "findings": 2,
+  "off_topic": 0,
+  "verdict": "no",
+  "verdict_ok": null,
+  "gaps_expected": [
+    "Lounge"
+  ],
+  "gaps_declared": [
+    "Lounge"
+  ],
+  "recall": 1.0,
+  "precision": 1.0,
+  "seconds": 31.3,
+  "status": "ok",
+  "stopped": "done",
+  "cost_usd": 0.04403,
+  "tool_calls": 4,
+  "turns": 3,
+  "resubmits": 1,
+  "answer": "No. On 2026-11-02, 2026-11-03, 2026-11-04, 2026-11-06, 2026-11-07 and 2026-11-08, Lounge CO2 went above 1500 ppm for 15 minutes or more, each time for 33 to 48 minutes, between about 12:00 and 14:00 UTC (UK time). The peak was 1856 ppm. Averaged across the period, the 12:00 hour reads 1135 ppm and the 13:00 hour 1551 ppm. Thursday 2026-11-05 lunchtime cannot be judged because the sensor was offline from 11:00 to 14:29 UTC. The Lounge is also the dining room, so this is a high-severity ventilation problem at lunch.</answer>\n<parameter name=\"verdict\">no",
+  "findings_text": [
+    "Lunchtime CO2 in the Lounge was above 1500 ppm for 15 minutes or more on 2026-11-02, 2026-11-03, 2026-11-04, 2026-11-06, 2026-11-07 and 2026-11-08, each episode lasting 33 to 48 minutes, around 12:00 to 14:00 UTC. Peak 1856 ppm. The room was not well ventilated at lunchtimes.",
+    "Lounge CO2 data is missing from 2026-11-05 11:00 to 14:29 UTC, so Thursday lunchtime is unknown. The sensor reconnected at 15:30 UTC that day."
+  ],
+  "data_gaps": [
+    "Lounge CO2 for 2026-11-05 11:00 to 14:29 UTC is missing, so lunchtime that day cannot be assessed."
+  ],
+  "route": "question"
+}

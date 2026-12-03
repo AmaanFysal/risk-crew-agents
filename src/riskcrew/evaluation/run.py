@@ -100,11 +100,12 @@ async def _analyse(graph, request: str) -> tuple[dict, AnalystResult, float]:
 
 async def run_case(
     case: dict, requests: list[Request], vks_dir: Path, analyst: str = "baseline"
-) -> tuple[dict, list[dict]]:
+) -> tuple[dict | None, list[dict]]:
     """The full report for a case, plus every request that runs on it."""
     keys = [load_key(name) for name in case["scenarios"]]
     sources = load_sources()
     request_rows = []
+    row: dict | None = None  # the full report's row, when the case runs that request
     with simulator(vks_dir, case["scenarios"]) as base_url:
         sources.kaiterra.base_url = base_url
         graph = build_graph(make_nodes(sources, analyst_kind=analyst), faults=Faults())
