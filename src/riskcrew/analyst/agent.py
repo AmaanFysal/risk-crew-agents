@@ -81,6 +81,17 @@ def system_prompt(rooms: str, begin: datetime, end: datetime, t: Thresholds, bud
     )
 
 
+def _answer_and_verdict(answer: str, verdict: str | None) -> tuple[str, str | None]:
+    """The model sometimes writes the next tool argument into the answer's text, as in
+    '... cannot be judged.</answer>\n<parameter name="verdict">no'. Keep the answer, and
+    the verdict if the field itself was left empty."""
+    text, sep, rest = answer.partition("</answer>")
+    if not sep:
+        return answer, verdict
+    leaked = re.search(r'name="verdict">\s*(yes|no|unknown)', rest)
+    return text.strip(), verdict or (leaked.group(1) if leaked else None)
+
+
 def _finding(raw: dict) -> Finding:
     # Tools label days "2026-11-05 Thu"; keep the date. Models sometimes describe the
     # evidence ("ev_04: find_exceedances ..."); keep the ids.
@@ -233,7 +244,7 @@ async def run_agent(
     findings = [_finding(f) for f in submitted["findings"]]
     stats.dropped_findings = len([i for i in final_problems if i >= 0])
     kept = [f for i, f in enumerate(findings) if i not in final_problems]
-    answer = submitted["answer"]
+    answer, verdict = _answer_and_verdict(submitted["answer"], submitted["verdict"])
     if -1 in final_problems:  # an answer with unbacked figures is not shown
         answer = "The answer had figures that could not be checked; see the findings below."
     result = AnalystResult(
@@ -241,7 +252,7 @@ async def run_agent(
         rooms_checked=sorted(tools.devices),
         data_gaps=submitted["data_gaps"],
         evidence=tools.evidence,
-        verdict=submitted["verdict"],
+        verdict=verdict,
         answer=answer,
         stopped_reason="done" if stopped != "budget" else "budget",
     )

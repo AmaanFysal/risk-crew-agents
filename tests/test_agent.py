@@ -292,3 +292,14 @@ async def test_a_failing_tool_call_is_traced_as_an_error(monkeypatch):
     errors = dict(ended)
     assert "injected fault" in errors["device_status"]
     assert errors["list_rooms"] is None
+
+
+def test_tool_markup_leaked_into_the_answer_is_cut_off():
+    from riskcrew.analyst.agent import _answer_and_verdict
+
+    leaked = 'Thursday cannot be judged.</answer>\n<parameter name="verdict">no'
+    assert _answer_and_verdict(leaked, None) == ("Thursday cannot be judged.", "no")
+    assert _answer_and_verdict(leaked, "yes") == ("Thursday cannot be judged.", "yes")
+    null = 'Every check was clean.</answer>\n<parameter name="verdict">null'
+    assert _answer_and_verdict(null, None) == ("Every check was clean.", None)
+    assert _answer_and_verdict("Plain answer.", None) == ("Plain answer.", None)
