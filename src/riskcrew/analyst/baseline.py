@@ -12,7 +12,15 @@ from datetime import datetime, timedelta
 
 from riskcrew.analyst.models import AnalystResult, Evidence, Finding
 from riskcrew.clients.kaiterra import DeviceInfo, KaiterraClient
-from riskcrew.rules import MIN_MINUTES, Issue, Thresholds, coverage_gaps, find_issues
+from riskcrew.rules import (
+    MIN_MINUTES,
+    STUCK_FLOOR_DAYS,
+    Issue,
+    Thresholds,
+    coverage_gaps,
+    find_issues,
+    high_floor_days,
+)
 
 UNITS = {"co2": "ppm", "pm25": "µg/m³", "rh": "%"}
 NAMES = {"co2": "CO2", "pm25": "PM2.5", "rh": "Humidity"}
@@ -165,5 +173,37 @@ async def run_baseline(
 
         for issue in find_issues(room, series, thresholds):
             findings.append(_issue_finding(issue, ev))
+
+        floor = thresholds.co2_well_ventilated.value
+        high = high_floor_days(co2, floor, begin, end)
+        if len(high) >= STUCK_FLOOR_DAYS:
+            days = int((end - begin).total_seconds() // 86400)
+            lowest = min(high.values())
+            fid = ev.add(
+                "daily_minimum",
+                {"room": room, "param": "co2", "floor": floor},
+                {
+                    "days_checked": days,
+                    "days_above": len(high),
+                    "minimums": {d.isoformat(): round(v) for d, v in high.items()},
+                },
+            )
+            findings.append(
+                Finding(
+                    room=room,
+                    param="co2",
+                    claim=(
+                        f"CO2 readings may be biased low: CO2 stayed above {floor:g} ppm all day "
+                        f"on {len(high)} of {days} days (lowest daily minimum {lowest:.0f} ppm), "
+                        "so the room never reached the fresh air the sensor's automatic baseline "
+                        "correction relies on. Real CO2 may be higher than reported."
+                    ),
+                    evidence=[fid],
+                    cause="sensor",
+                    severity="medium",
+                    confidence="medium",
+                    days=list(high),
+                )
+            )
 
     return AnalystResult(findings=findings, rooms_checked=rooms, data_gaps=gaps, evidence=ev.items)

@@ -4,7 +4,9 @@ An issue counts as found when a finding names the same room, parameter and level
 (high or medium) with cause "air". For found issues, day recall is the share of the
 issue's days that the finding names. A false alarm is an air finding that matches no
 issue. A sensor fault that loses data counts as declared when the analyst lists a gap
-for that room.
+for that room. A sensor whose CO2 baseline drifts low hides real CO2, so the report has
+to warn about that room's CO2 readings (a CO2 finding with cause sensor or unclear);
+the same warning for any other room is a false warning.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ class Score(BaseModel):
     gaps_expected: list[str]  # rooms
     gaps_declared: list[str]
     sensor_findings: list[str]  # rooms with a sensor finding
+    drift_expected: list[str] = []  # rooms whose CO2 baseline drifts
+    drift_warned: list[str] = []  # rooms with a warning about their CO2 readings
 
     @property
     def recall(self) -> float:
@@ -53,6 +57,12 @@ def score(result: AnalystResult, keys: list[ScenarioKey]) -> Score:
     gaps_declared = sorted(
         {room for room in gaps_expected if any(room in g for g in result.data_gaps)}
     )
+    drift_expected = sorted(
+        {k.room for k in keys for fault in k.faults if fault.kind == "baseline-drift"}
+    )
+    drift_warned = sorted(
+        {f.room for f in result.findings if f.param == "co2" and f.cause in ("sensor", "unclear")}
+    )
     return Score(
         issues=len(expected),
         found=found,
@@ -66,6 +76,8 @@ def score(result: AnalystResult, keys: list[ScenarioKey]) -> Score:
         gaps_expected=gaps_expected,
         gaps_declared=gaps_declared,
         sensor_findings=sorted({f.room for f in result.findings if f.cause == "sensor"}),
+        drift_expected=drift_expected,
+        drift_warned=drift_warned,
     )
 
 

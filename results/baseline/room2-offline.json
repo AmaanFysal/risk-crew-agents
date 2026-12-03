@@ -6,7 +6,7 @@
     "care-week-room2-offline",
     "care-week-ensuite1"
   ],
-  "seconds": 1.3,
+  "seconds": 3.7,
   "indoor_status": "ok",
   "score": {
     "issues": 5,
@@ -55,6 +55,8 @@
     "sensor_findings": [
       "Room2"
     ],
+    "drift_expected": [],
+    "drift_warned": [],
     "recall": 1.0
   },
   "findings": [
@@ -184,5 +186,8 @@
   "data_gaps": [
     "No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours)."
   ],
-  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\n### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- [sensor] No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n- [sensor] The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.\n\nData gaps: No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n\n## Guidance\n\n[stub guidance section for: Assess the indoor air quality risk for Care Home A this week and produce a report with recommended actions.]\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0."
+  "report": "# Indoor air quality report, Mon 2 Nov to Sun 8 Nov 2026\n\n## Indoor air by room\n\n### Lounge\n- [high] CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.\n- [medium] CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.\n- [medium] PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).\n\n### Room1\n- [medium] CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.\n\n### Room2\n- [sensor] No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n- [sensor] The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.\n\n### Ensuite1\n- [medium] Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.\n\nData gaps: No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).\n\n## Guidance\n\nThis section could not be produced: UpstreamUnavailable: GuideSearch unreachable: ConnectError: All connection attempts failed; gave up after 3 attempts.\n\n## Outdoor air and weather\n\nOutdoor PM2.5 averaged 17.5 \u00b5g/m\u00b3 (highest hour 48 \u00b5g/m\u00b3); mean temperature 9.6 \u00b0C; 2.3 mm of rain over the week.\n\nOutdoor air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Weather: Open-Meteo. Licensed under CC BY 4.0.",
+  "stats": {
+    "cost_usd": 0.0
+  }
 }

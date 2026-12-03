@@ -23,7 +23,22 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 1.0,
-    "seconds": 1.3
+    "seconds": 4.2,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "full-report",
@@ -49,7 +64,23 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 1.0,
-    "seconds": 1.3
+    "seconds": 4.3,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "The Lounge sensor last connected at Wed 4 Nov 10:15 (a restart or reconnection); readings just after it may be unsettled.",
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (229 minutes in all), peaking at 1852 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 4 times on 4 days (283 minutes in all), peaking at 952 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (30.5 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "full-report",
@@ -76,7 +107,23 @@
     "verdict_ok": null,
     "recall": 0.8,
     "precision": 1.0,
-    "seconds": 1.3
+    "seconds": 3.9,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "No readings from Lounge between Thu 5 Nov 11:00 and Thu 5 Nov 14:29 (3.5 hours).",
+      "The Lounge sensor last connected at Thu 5 Nov 15:30 (a restart or reconnection); readings just after it may be unsettled.",
+      "CO2 above 1500 ppm for 15 minutes or more 6 times on 6 days (250 minutes in all), peaking at 1856 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 6 times on 6 days (423 minutes in all), peaking at 938 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "full-report",
@@ -102,7 +149,22 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 1.0,
-    "seconds": 1.3
+    "seconds": 3.9,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3633 minutes in all), peaking at 1258 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "full-report",
@@ -128,7 +190,24 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 1.0,
-    "seconds": 1.3
+    "seconds": 3.7,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).",
+      "The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "full-report",
@@ -152,13 +231,31 @@
       "Room3/rh/medium"
     ],
     "missed": [],
-    "findings": 7,
+    "findings": 8,
     "off_topic": 0,
     "verdict": null,
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 1.0,
-    "seconds": 1.6
+    "seconds": 4.6,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
+      "CO2 above 1500 ppm for 15 minutes or more 6 times on 6 days (1045 minutes in all), peaking at 1735 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 5 days (1124 minutes in all), peaking at 63.98 %.",
+      "CO2 readings may be biased low: CO2 stayed above 800 ppm all day on 6 of 7 days (lowest daily minimum 977 ppm), so the room never reached the fresh air the sensor's automatic baseline correction relies on. Real CO2 may be higher than reported."
+    ],
+    "route": "full_report"
   },
   {
     "request": "lounge-lunch",
@@ -176,7 +273,22 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.4,
-    "seconds": 0.7
+    "seconds": 3.8,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "lounge-lunch",
@@ -194,7 +306,23 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.6666666666666666,
-    "seconds": 0.7
+    "seconds": 4.3,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "No readings from Lounge between Thu 5 Nov 11:00 and Thu 5 Nov 14:29 (3.5 hours).",
+      "The Lounge sensor last connected at Thu 5 Nov 15:30 (a restart or reconnection); readings just after it may be unsettled.",
+      "CO2 above 1500 ppm for 15 minutes or more 6 times on 6 days (250 minutes in all), peaking at 1856 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 6 times on 6 days (423 minutes in all), peaking at 938 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "open-windows",
@@ -216,7 +344,22 @@
     "verdict_ok": false,
     "recall": 1.0,
     "precision": 0.6,
-    "seconds": 0.7
+    "seconds": 4.6,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "sensor-problems",
@@ -234,7 +377,23 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.16666666666666666,
-    "seconds": 0.7
+    "seconds": 3.9,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "The Lounge sensor last connected at Wed 4 Nov 10:15 (a restart or reconnection); readings just after it may be unsettled.",
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (229 minutes in all), peaking at 1852 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 4 times on 4 days (283 minutes in all), peaking at 952 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (30.5 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "sensor-problems",
@@ -252,7 +411,23 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.3333333333333333,
-    "seconds": 0.7
+    "seconds": 4.6,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "No readings from Lounge between Thu 5 Nov 11:00 and Thu 5 Nov 14:29 (3.5 hours).",
+      "The Lounge sensor last connected at Thu 5 Nov 15:30 (a restart or reconnection); readings just after it may be unsettled.",
+      "CO2 above 1500 ppm for 15 minutes or more 6 times on 6 days (250 minutes in all), peaking at 1856 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 6 times on 6 days (423 minutes in all), peaking at 938 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "sensor-problems",
@@ -270,7 +445,22 @@
     "verdict_ok": null,
     "recall": 0.0,
     "precision": 0.0,
-    "seconds": 0.7
+    "seconds": 4.0,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3633 minutes in all), peaking at 1258 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "sensor-problems",
@@ -288,7 +478,24 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.2857142857142857,
-    "seconds": 0.7
+    "seconds": 4.2,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "No readings from Room2 between Thu 5 Nov 06:00 and Fri 6 Nov 00:59 (19 hours).",
+      "The Room2 sensor last connected at Fri 6 Nov 02:00 (a restart or reconnection); readings just after it may be unsettled.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   },
   {
     "request": "sensor-problems",
@@ -296,17 +503,35 @@
     "expected": [
       "Room3"
     ],
-    "found": [],
-    "missed": [
+    "found": [
       "Room3"
     ],
-    "findings": 7,
+    "missed": [],
+    "findings": 8,
     "off_topic": 7,
     "verdict": null,
     "verdict_ok": null,
-    "recall": 0.0,
-    "precision": 0.0,
-    "seconds": 0.9
+    "recall": 1.0,
+    "precision": 0.125,
+    "seconds": 3.7,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %.",
+      "CO2 above 1500 ppm for 15 minutes or more 6 times on 6 days (1045 minutes in all), peaking at 1735 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 5 days (1124 minutes in all), peaking at 63.98 %.",
+      "CO2 readings may be biased low: CO2 stayed above 800 ppm all day on 6 of 7 days (lowest daily minimum 977 ppm), so the room never reached the fresh air the sensor's automatic baseline correction relies on. Real CO2 may be higher than reported."
+    ],
+    "route": "full_report"
   },
   {
     "request": "bedrooms-overnight",
@@ -324,6 +549,21 @@
     "verdict_ok": null,
     "recall": 1.0,
     "precision": 0.2,
-    "seconds": 0.7
+    "seconds": 4.4,
+    "status": "ok",
+    "stopped": "done",
+    "cost_usd": 0.0,
+    "tool_calls": null,
+    "turns": null,
+    "resubmits": null,
+    "answer": "",
+    "findings_text": [
+      "CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.",
+      "CO2 above 800 ppm for 60 minutes or more 7 times on 7 days (523 minutes in all), peaking at 976 ppm.",
+      "PM2.5 daily mean above 15 \u00b5g/m\u00b3 on Thu 5 Nov (31.1 \u00b5g/m\u00b3).",
+      "CO2 above 800 ppm for 60 minutes or more 8 times on 7 days (3739 minutes in all), peaking at 1324 ppm.",
+      "Humidity above 60 % for 15 minutes or more 7 times on 7 days (160 minutes in all), peaking at 98.75 %."
+    ],
+    "route": "full_report"
   }
 ]

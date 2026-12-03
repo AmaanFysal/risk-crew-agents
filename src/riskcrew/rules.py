@@ -176,6 +176,24 @@ def find_issues(room: str, series: dict[str, Series], t: Thresholds) -> list[Iss
     return issues
 
 
+# An NDIR CO2 sensor's automatic baseline correction assumes the room reaches fresh air
+# (about 400 ppm) every day or so and takes the lowest reading it sees as that level. A
+# room whose CO2 never falls below the "well ventilated" line on several days breaks the
+# assumption, so the correction pulls its readings down and hides real CO2.
+STUCK_FLOOR_DAYS = 3
+
+
+def high_floor_days(
+    series: Series, floor: float, begin: datetime, end: datetime
+) -> dict[date, float]:
+    """Days in [begin, end) whose lowest CO2 reading stays above `floor`."""
+    lows: dict[date, float] = {}
+    for t, v in series:
+        if begin <= t < end:
+            lows[t.date()] = min(v, lows.get(t.date(), v))
+    return {d: low for d, low in sorted(lows.items()) if low > floor}
+
+
 def known_figures(t: Thresholds) -> list[float]:
     """Figures an analyst may quote without evidence: the thresholds and rule lengths."""
     return [

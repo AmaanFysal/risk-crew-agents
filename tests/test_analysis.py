@@ -15,6 +15,7 @@ from riskcrew.rules import (
     daily_means,
     episodes_above,
     find_issues,
+    high_floor_days,
     load_thresholds,
 )
 
@@ -137,7 +138,68 @@ async def test_baseline_finds_issues_gaps_and_restarts_with_checked_figures():
     assert all(check_finding(f, by_id) == [] for f in result.findings)
 
 
+def _floor_week(low: float, days: int = 4) -> list[tuple[datetime, float]]:
+    """`days` days of CO2 swinging from `low` to 1300 ppm, plus the next midnight."""
+    day = [low] * 360 + [1300] * 1080
+    return minutes(day * days + [low])
+
+
+def test_high_floor_days_ignore_readings_outside_the_period():
+    stuck = _floor_week(1000, days=3)
+    end = T0 + timedelta(days=3)
+    assert list(high_floor_days(stuck, 800, T0, end).values()) == [1000, 1000, 1000]
+    assert high_floor_days(_floor_week(400, days=3), 800, T0, end) == {}
+
+
+async def test_baseline_warns_when_a_room_never_airs_out():
+    end = T0 + timedelta(days=4)
+    client = FakeKaiterra(
+        {"room3": {"co2": _floor_week(950)}, "room1": {"co2": _floor_week(400)}}, T0
+    )
+    devices = [DeviceInfo(id="room3", name="Room3 (x)"), DeviceInfo(id="room1", name="Room1 (y)")]
+
+    result = await run_baseline(client, devices, T0, end, THRESHOLDS)
+
+    warnings = [f for f in result.findings if f.param == "co2" and f.cause == "sensor"]
+    assert [f.room for f in warnings] == ["Room3"]
+    assert "on 4 of 4 days" in warnings[0].claim and "950 ppm" in warnings[0].claim
+    by_id = {e.id: e for e in result.evidence}
+    assert check_finding(warnings[0], by_id, [800]) == []
+
+
+async def test_two_high_days_are_not_enough_to_warn():
+    end = T0 + timedelta(days=4)
+    co2 = _floor_week(950, days=2) + minutes(
+        ([400] * 360 + [1300] * 1080) * 2, T0 + timedelta(days=2)
+    )
+    client = FakeKaiterra({"room3": {"co2": co2}}, T0)
+    result = await run_baseline(
+        client, [DeviceInfo(id="room3", name="Room3 (x)")], T0, end, THRESHOLDS
+    )
+    assert not [f for f in result.findings if f.param == "co2" and f.cause == "sensor"]
+
+
 # Scoring
+
+
+def test_score_drift_warnings():
+    drift = ScenarioKey(
+        scenario="d", room="Room3", issues=[], faults=[SensorFault(kind="baseline-drift")]
+    )
+    clean = ScenarioKey(scenario="c", room="Room1", issues=[], faults=[])
+
+    def warning(room):
+        return Finding(
+            room=room, param="co2", claim="", evidence=[], cause="sensor", severity="medium"
+        )
+
+    s = score(
+        AnalystResult(findings=[warning("Room3"), warning("Room1")], rooms_checked=[]),
+        [drift, clean],
+    )
+    assert s.drift_expected == ["Room3"]
+    assert s.drift_warned == ["Room1", "Room3"]
+    assert score(AnalystResult(findings=[], rooms_checked=[]), [drift]).drift_warned == []
 
 
 def test_score_counts_found_missed_false_alarms_and_gaps():

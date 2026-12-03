@@ -141,7 +141,7 @@ async def run_case(
 def summary(rows: list[dict]) -> str:
     columns = [
         "Case", "Issues found", "Missed", "False alarms", "Day recall (mean)",
-        "Gaps declared", "Sensor findings", "Time (s)",
+        "Gaps declared", "Drift warned", "Sensor findings", "Time (s)",
     ]  # fmt: skip
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for r in rows:
@@ -153,9 +153,14 @@ def summary(rows: list[dict]) -> str:
             if s.gaps_expected
             else "none expected"
         )
+        right = set(s.drift_warned) & set(s.drift_expected)
+        wrong = sorted(set(s.drift_warned) - set(s.drift_expected))
+        drift = (
+            f"{len(right)} of {len(s.drift_expected)}" if s.drift_expected else "none expected"
+        ) + (f", wrongly: {', '.join(wrong)}" if wrong else "")
         cells = [
             r["case"], f"{len(s.found)} of {s.issues}", len(s.missed), len(s.false_alarms),
-            day, gaps, ", ".join(s.sensor_findings) or "none", r["seconds"],
+            day, gaps, drift, ", ".join(s.sensor_findings) or "none", r["seconds"],
         ]  # fmt: skip
         lines.append("| " + " | ".join(str(c) for c in cells) + " |")
     return "\n".join(lines)
