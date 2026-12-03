@@ -1,6 +1,6 @@
 # Thresholds the analysis applies. Every value names its source.
 co2_ppm:
-  well_ventilated: {value: 800, source: "HSE, Ventilation: using CO2 monitors"}
+  well_ventilated: {value: 800, source: "SAGE EMG and SPI-B, CO2 monitoring paper (27 May 2021)"}
   poor_ventilation: {value: 1500, source: "HSE, Ventilation: using CO2 monitors"}
 pm25_ugm3:
   daily_mean: {value: 15, source: "WHO global air quality guidelines (2021), 24-hour"}

@@ -49,8 +49,9 @@ From [GuideSearch](https://github.com/AmaanFysal/guide-search-rag), the first pr
 
 | Parameter | Threshold | Source |
 | --- | --- | --- |
-| CO2 | 800 ppm (well ventilated below this) and 1,500 ppm (act above this) | HSE, *Ventilation: using CO2 monitors* |
+| CO2 | 800 ppm (well ventilated below this) | SAGE EMG and SPI-B, *Application of CO2 monitoring as an approach to managing ventilation to mitigate SARS-CoV-2 transmission* (27 May 2021) |
+| CO2 | 1,500 ppm (act above this) | HSE, *Ventilation: using CO2 monitors* |
 | PM2.5 | 15 µg/m³ as a daily mean | WHO global air quality guidelines (2021) |
 | Relative humidity | 40 to 60% | CIBSE TM40:2020, the band for dwellings |
 
-TM40 is paywalled; its ranges were read through summaries that agree with each other. Two other sources were tried and dropped: an HSE note for inspectors (40 to 70% for workplaces) that has been withdrawn and could not be fetched from the archive, and a file of Approved Document F that turned out to be a 2021 consultation draft whose moisture rule is for offices. The minimum durations (15 minutes, an hour) are RiskCrew's own, not part of any source.
+HSE's page gives only the 1,500 ppm figure; the 800 ppm figure comes from the government's SAGE paper on CO2 monitoring. TM40 is paywalled; its ranges were read through summaries that agree with each other. Two other sources were tried and dropped: an HSE note for inspectors (40 to 70% for workplaces) that has been withdrawn and could not be fetched from the archive, and a file of Approved Document F that turned out to be a 2021 consultation draft whose moisture rule is for offices. The minimum durations (15 minutes, an hour) are RiskCrew's own, not part of any source.
