@@ -1,8 +1,11 @@
 # RiskCrew
 
 [![tests](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/AmaanFysal/risk-crew-agents/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24784942.svg)](https://doi.org/10.5281/zenodo.24784942)
 
 A LangGraph pipeline that writes a weekly indoor air quality report for a small UK care home, and keeps working when part of it fails. Any worker can be made to time out, error or return bad output; the report still comes out, with the gap or the fallback declared. A Claude planner reads the request; questions from the manager ("was the Lounge ventilated at lunch?", "any sensor problems?") go to a Claude agent with tools, while the full weekly report comes from fixed rules, because they scored better on it. A writer adds recommended actions citing UK guidance, and a Claude judge checks the report and sends weak sections back.
+
+The design and evaluation are written up as a paper: [RiskCrew: A Fault-Tolerant Multi-Agent Pipeline for Indoor Air Quality Reporting in Care Homes](https://doi.org/10.5281/zenodo.24784942) (preprint on Zenodo, 2026).
 
 <p align="center">
   <img src="docs/images/side-by-side.png" width="860" alt="The same weekly report run twice: normally, and with the outdoor air API failing. The fault run shows the outdoor section as cached, with a flag saying Open-Meteo was unavailable after 3 attempts and when the cached data was fetched.">
@@ -10,7 +13,7 @@ A LangGraph pipeline that writes a weekly indoor air quality report for a small 
 
 ## What it shows
 
-- **Recovery as a designed feature.** Per-worker timeouts, retries with exponential backoff on failures that can recover, fallbacks (cached outdoor data, the fixed analyst standing in for a failed agent), declared gaps, and resuming a crashed run from its checkpoint without redoing finished work. All twelve fault runs in the recovery eval produce a report.
+- **Recovery as a designed feature.** Per-worker timeouts, retries with exponential backoff on failures that can recover, fallbacks (cached outdoor data, the fixed analyst standing in for a failed agent), declared gaps, and resuming a crashed run from its checkpoint without redoing finished work. All eleven fault runs in the recovery eval produce a report.
 - **Figures that can be trusted.** Every number in a finding must appear in the tool result it cites; a code check enforces it, sends a bad answer back once, and drops what still fails.
 - **An agent only where it pays.** Measured against a fixed analyst on answer keys built from the simulator's true air: the agent wins every focused question and loses the full report, so requests are routed accordingly.
 - **Honest data.** Synthetic indoor sensor data from a [virtual Kaiterra sensor](https://github.com/AmaanFysal/virtual-kaiterra-sensor) with known problems planted in it, including sensor faults that look like air problems or hide real ones; real outdoor air and weather from Open-Meteo.

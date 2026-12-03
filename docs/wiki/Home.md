@@ -2,7 +2,7 @@
 
 RiskCrew writes a weekly indoor air quality report for a small UK care home. It is a LangGraph pipeline: a planner, three workers running in parallel (sensor analysis, guidance, outdoor air), a writer and a judge. Any worker can be made to time out, fail or return bad output, and the report still comes out with the gap or the fallback stated. That was the point of the project.
 
-This wiki is the reference material: how each part works, the data it runs on, how it was evaluated, and the problems met along the way. The [README](../../README.md) has the summary, and [decisions.md](../decisions.md) records each decision as it was made.
+This wiki is the reference material: how each part works, the data it runs on, how it was evaluated, and the problems met along the way. The [README](../../README.md) has the summary, and [decisions.md](../decisions.md) records each decision as it was made. The paper on [Zenodo](https://doi.org/10.5281/zenodo.24784942) is the written-up version.
 
 ## Pages
 
@@ -19,4 +19,4 @@ This wiki is the reference material: how each part works, the data it runs on, h
 
 ## In short
 
-On full weekly reports a set of fixed rules finds almost every planted problem, so the Claude agent only answers questions, where it does clearly better: it stays on topic, answers yes/no questions and spots sensor faults the rules miss. All twelve fault runs in the recovery eval produce a report, and so did 27 runs during a real outage when the API credit ran out. The judge catches all 27 defects planted in otherwise good reports, but only after four rounds of fixes, made on the same cases it is scored on.
+On full weekly reports a set of fixed rules finds almost every planted problem, so the Claude agent only answers questions, where it does clearly better: it stays on topic, answers yes/no questions and spots sensor faults the rules miss. All eleven fault runs in the recovery eval produce a report, and so did 27 runs during a real outage when the API credit ran out. The judge catches all 27 defects planted in otherwise good reports, but only after four rounds of fixes, made on the same cases it is scored on.
