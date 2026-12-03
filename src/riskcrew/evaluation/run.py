@@ -120,6 +120,7 @@ async def run_case(
                 | {"status": state["sections"]["indoor"].status, "stopped": result.stopped_reason}
                 | {k: stats.get(k) for k in ("cost_usd", "tool_calls", "turns", "resubmits")}
                 | {"answer": result.answer, "findings_text": [f.claim for f in result.findings]}
+                | {"data_gaps": result.data_gaps}
                 | {"route": state["plan"].kind}
             )
             if req.id == "full-report":
@@ -170,7 +171,10 @@ def request_summary(rows: list[dict]) -> str:
     def pct(v):
         return "n/a" if v is None else f"{v:.2f}"
 
-    columns = ["Request", "Case", "Recall", "Precision", "Verdict", "Missed", "Cost ($)", "Tools"]
+    columns = [
+        "Request", "Case", "Recall", "Precision", "Verdict", "Missed", "Gap declared",
+        "Cost ($)", "Tools",
+    ]  # fmt: skip
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for r in rows:
         verdict = (
@@ -179,6 +183,11 @@ def request_summary(rows: list[dict]) -> str:
         cells = [
             r["request"], r["case"], pct(r["recall"]), pct(r["precision"]), verdict,
             ", ".join(r["missed"]) or "none",
+            (
+                f"{len(r['gaps_declared'])} of {len(r['gaps_expected'])}"
+                if r.get("gaps_expected")
+                else "n/a"
+            ),
             "n/a" if r.get("cost_usd") is None else f"{r['cost_usd']:.4f}",
             "n/a" if r.get("tool_calls") is None else r["tool_calls"],
         ]  # fmt: skip

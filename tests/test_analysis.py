@@ -354,3 +354,29 @@ def test_years_and_known_figures():
     )
     assert check_finding(f, ev) == ["figure 800 is not in the cited evidence"]
     assert check_finding(f, ev, known=[800]) == []
+
+
+def test_a_request_must_declare_readings_lost_in_its_scope():
+    def lounge(lost_from: int, lost_to: int) -> ScenarioKey:
+        day = datetime(2026, 11, 5, tzinfo=UTC)
+        lost = (day + timedelta(hours=lost_from), day + timedelta(hours=lost_to))
+        return ScenarioKey(
+            scenario="l", room="Lounge", issues=[], faults=[SensorFault(kind="offline", lost=lost)]
+        )
+
+    lunch = Request(
+        id="lunch",
+        text="Lunch?",
+        cases=["c"],
+        kind="issues",
+        scope=Scope(rooms=["Lounge"], params=["co2"], window=("11:50", "14:30")),
+    )
+    silent = AnalystResult(findings=[], rooms_checked=["Lounge"])
+    said = AnalystResult(
+        findings=[], rooms_checked=["Lounge"], data_gaps=["Lounge: no readings Thu 11:00 to 14:30"]
+    )
+    over_lunch = lounge(11, 14)
+    assert score_request(silent, [over_lunch], lunch, "c").gaps_expected == ["Lounge"]
+    assert score_request(silent, [over_lunch], lunch, "c").gaps_declared == []
+    assert score_request(said, [over_lunch], lunch, "c").gaps_declared == ["Lounge"]
+    assert score_request(silent, [lounge(2, 4)], lunch, "c").gaps_expected == []

@@ -4,14 +4,16 @@ An issue counts as found when a finding names the same room, parameter and level
 (high or medium) with cause "air". For found issues, day recall is the share of the
 issue's days that the finding names. A false alarm is an air finding that matches no
 issue. A sensor fault that loses data counts as declared when the analyst lists a gap
-for that room. A sensor whose CO2 baseline drifts low hides real CO2, so the report has
+for that room. For a request, a sensor outage that loses readings inside its scope has to be
+declared (the lunch question when Thursday's lunch was lost). A sensor whose CO2
+baseline drifts low hides real CO2, so the report has
 to warn about that room's CO2 readings (a CO2 finding with cause sensor or unclear);
 the same warning for any other room is a false warning.
 """
 
 from __future__ import annotations
 
-from datetime import date, time
+from datetime import date, time, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
@@ -109,6 +111,8 @@ class RequestScore(BaseModel):
     off_topic: int
     verdict: str | None = None
     verdict_ok: bool | None = None
+    gaps_expected: list[str] = []  # rooms in scope whose lost readings fall in the scope
+    gaps_declared: list[str] = []
 
     @property
     def recall(self) -> float | None:
@@ -129,6 +133,20 @@ def _overlaps(issue, window: tuple[str, str]) -> bool:
         _in_window(e.start.time(), window) or _in_window(e.end.time(), window)
         for e in issue.episodes
     )
+
+
+def _lost_in_scope(fault, scope: Scope) -> bool:
+    """Whether readings the fault loses fall inside the request's clock-time window."""
+    if fault.lost is None:
+        return False
+    if scope.window is None:
+        return True
+    t, end = fault.lost
+    while t <= end:
+        if _in_window(t.time(), scope.window):
+            return True
+        t += timedelta(minutes=10)
+    return False
 
 
 def _room_ok(scope: Scope, room: str) -> bool:
@@ -164,6 +182,21 @@ def score_request(
             for f in result.findings
         )
     found = sorted(set(expected) & flagged)
+    gaps_expected = sorted(
+        {
+            k.room
+            for k in keys
+            if request.kind != "sensor" and _room_ok(scope, k.room)
+            for fault in k.faults
+            if _lost_in_scope(fault, scope)
+        }
+    )
+    gaps_declared = [
+        room
+        for room in gaps_expected
+        if any(room in g for g in result.data_gaps)
+        or any(f.room == room and f.cause != "air" for f in result.findings)
+    ]
     return RequestScore(
         request=request.id,
         case=case,
@@ -174,4 +207,6 @@ def score_request(
         off_topic=off_topic,
         verdict=result.verdict,
         verdict_ok=None if request.kind != "verdict" else result.verdict == request.verdict,
+        gaps_expected=gaps_expected,
+        gaps_declared=gaps_declared,
     )
