@@ -45,6 +45,7 @@ Scoring is in code (`evaluation/score.py`). An issue is found when a finding nam
 | Day recall | For found issues, the share of their days the finding names |
 | False alarms | Air findings that match no issue |
 | Gaps declared | For a fault that loses data, whether the analyst lists a gap for that room |
+| Drift warned | For a sensor whose CO2 baseline drifts, whether the report warns that room's CO2 readings may be low (a CO2 finding with cause sensor or unclear). The same warning for any other room counts against it |
 | Request recall | In-scope issues found, filtered by room, parameter and a clock-time window (11:50 to 14:30 for lunch, 21:30 to 07:00 overnight) |
 | Request precision | The share of findings that are in scope, so a whole report in answer to a one-room question scores low |
 | Verdict | The yes/no answer against the expected one |
@@ -53,4 +54,4 @@ Precision is by room and parameter only. A finding about the Lounge's supper CO2
 
 ## What this design does and does not measure
 
-Because the keys use the same rules as the fixed analyst, the fixed analyst's detection mostly measures the sensor's error, which is small. That is why the fixed analyst scores close to perfect on full reports, and why the harder cases and the requests were added: the rules cannot narrow an answer, give a yes or no, or recognise a sensor fault that looks like air. Free-text qualities, such as whether a cause is explained or a warning given, are not scored in code; the plan was to have the judge score them, and that was not built.
+Because the keys use the same rules as the fixed analyst, the fixed analyst's detection mostly measures the sensor's error, which is small. That is why the fixed analyst scores close to perfect on full reports, and why the harder cases and the requests were added: the rules cannot narrow an answer, give a yes or no, or recognise a sensor fault that looks like air. Whether the report warns about a drifting sensor is scored in code (above), since the warning is a finding with a room, a parameter and a cause. Other free-text qualities, such as whether a cause is explained well, are not scored.

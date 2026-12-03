@@ -38,7 +38,7 @@ flowchart LR
 - **The guidance researcher** asks [GuideSearch](https://github.com/AmaanFysal/guide-search-rag) (project 01, cited answers over HSE, UKHSA and CQC guidance) the plan's questions and declares what the guidance does not cover.
 - **The writer** (Claude Haiku) adds a summary and recommended actions citing the guidance; any figure not already in the sections, or a failed call, falls back to the plain report, flagged.
 - **The judge** (Claude Sonnet) scores completeness, accuracy, grounding and honesty against the workers' own record of the run and sends sections scoring below 3 back, at most twice; missing sections and figures are checked in code as well. A failed judge releases the report marked not reviewed.
-- **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes (CIBSE TM40).
+- **The fixed analyst** applies the same thresholds as rules: CO2 above 1,500 ppm for 15 minutes (HSE), above 800 ppm for an hour, PM2.5 daily mean above 15 µg/m³ (WHO 2021), humidity above 60% for 15 minutes (CIBSE TM40). It also warns when a room's CO2 never falls below 800 ppm on three or more days, since the sensor's baseline correction then reads low.
 - **Checkpoints** go to SQLite; a crashed run resumes with `--resume`.
 
 ### Traces
@@ -58,7 +58,7 @@ Left: the outdoor API failing. The `outdoor` node runs three times (retries with
 
 ### Recovery
 
-Each fault switched on alone, end to end on the finished pipeline (planner, analysts, GuideSearch, writer and judge) on the simulator (`riskcrew eval faults`, `results/faults/`, one run each, $0.55 in all). Every run produced a report and ended with the judge releasing it:
+Each fault switched on alone, end to end on the finished pipeline (planner, analysts, GuideSearch, writer and judge) on the simulator (`riskcrew eval faults`, `results/faults/`, one run each, $0.58 in all). Every run produced a report and ended with the judge releasing it:
 
 | Fault | What happened |
 | --- | --- |
@@ -70,7 +70,7 @@ Each fault switched on alone, end to end on the finished pipeline (planner, anal
 | Guidance researcher error | Guidance declared missing, sent back once, then released with the gap listed |
 | Crash after the workers | Resumed from the checkpoint without re-running the workers |
 
-The judge sent a section back in 6 of the 12 runs, and twice the writer's summary used a figure not in the sections, so the plain report went out instead, flagged. Running this eval on the finished pipeline also found a real bug: when every worker in a pass failed, nothing started the writer, so the run stopped silently after the judge's re-plan. The error handler now carries on to the writer ([docs/decisions.md](docs/decisions.md)).
+The judge sent a section back in 8 of the 12 runs. An earlier run of this eval had the writer fall back to the plain report twice; the cause was its figure check counting the action numbers it adds itself, now fixed. Running this eval on the finished pipeline also found a real bug: when every worker in a pass failed, nothing started the writer, so the run stopped silently after the judge's re-plan. The error handler now carries on to the writer ([docs/decisions.md](docs/decisions.md)).
 
 ### A real outage
 
@@ -91,12 +91,13 @@ Scored in code against answer keys from the simulator's true air (`riskcrew eval
 | --- | --- | --- | --- |
 | Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 (runs out of its 20 tool calls) | recall 0.80 to 1.00, precision 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses outliers and drift | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers this run), precision 1.00 |
+| Sensor problems, 5 cases | finds 4 of 5; misses the outliers | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers in the last two runs), precision 1.00 |
+| Weekly report warns that a drifting sensor reads low | yes | not run on full reports | yes, in the summary and an action |
 | Open the windows now? | no answer | right ("yes") | right ("yes") |
-| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 1.00 |
-| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.01 to $0.05 for a question |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 0.67 to 1.00 |
+| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.007 to $0.05 for a question |
 
-The planner sent all 15 requests the right way. The only full-report miss is the Lounge's Thursday PM2.5, which was lost with the data. A full request costs more than the agent alone because it includes GuideSearch's answers and the Sonnet judge.
+The planner sent all 15 requests the right way. The only full-report miss is the Lounge's Thursday PM2.5, which was lost with the data. In the drift case the sensor's baseline correction hides real CO2 (true air above 1,500 ppm on 7 days, readings on 5); the fixed analyst spots a room that never airs out enough for the correction to work and the report says its readings may be low. A full request costs more than the agent alone because it includes GuideSearch's answers, about two thirds of the cost, and the Sonnet judge.
 
 **Limits.** Each figure is one run, and the agent's answers vary between runs. The agent's prompt was adjusted on the same cases it is scored on. The answer keys use the same rules as the fixed analyst, so its near-perfect detection mostly measures the sensor's small error. The indoor data is synthetic. [docs/decisions.md](docs/decisions.md) has how each number was reached, including a figure-checker bug that first made the agent look worse than it was.
 

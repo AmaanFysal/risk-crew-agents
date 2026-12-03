@@ -56,4 +56,4 @@ With `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` in `.
 
 Runs are named after their fault ("riskcrew outdoor=error", "riskcrew normal run") and tagged with the analyst and fault, with the thread id and request as metadata, so a fault run and its normal run sit next to each other in the project. Without the keys, nothing changes.
 
-The README has two trace screenshots: the outdoor API failing, and the agent answering a sensor question. Tool calls that fail inside the agent show as successful steps in the trace, which is a known gap.
+The README has two trace screenshots: the outdoor API failing, and the agent answering a sensor question. A tool call that fails inside the agent shows as a failed tool run, while the agent's own run stays green because it carried on; a test in `test_agent.py` checks this.

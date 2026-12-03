@@ -10,7 +10,13 @@ There are two analysts and the pipeline uses both. The fixed analyst writes the 
 
 > CO2 above 1500 ppm for 15 minutes or more 7 times on 7 days (286 minutes in all), peaking at 1942 ppm.
 
-It also reports two kinds of sensor finding: gaps of more than an hour in the data, which go into the declared data gaps, and the device's last connection time if it falls inside the week. That time changes on a power-on and on a network reconnect, so the finding says "a restart or reconnection" rather than guessing which.
+It also reports three kinds of sensor finding: gaps of more than an hour in the data, which go into the declared data gaps; the device's last connection time if it falls inside the week; and a warning that a room's CO2 readings may be biased low. The connection time changes on a power-on and on a network reconnect, so that finding says "a restart or reconnection" rather than guessing which.
+
+The low-reading warning comes from how the sensor calibrates itself. Its automatic baseline correction assumes the room reaches fresh air, about 400 ppm, every day or so, and treats the lowest reading it sees as that level. In a room that never airs out, the correction drags the readings down and hides real CO2. So when a room's daily CO2 minimum stays above 800 ppm on three or more days of the week, the fixed analyst says its readings may be low:
+
+> CO2 readings may be biased low: CO2 stayed above 800 ppm all day on 6 of 7 days (lowest daily minimum 977 ppm), so the room never reached the fresh air the sensor's automatic baseline correction relies on. Real CO2 may be higher than reported.
+
+Every healthy room in the scenarios falls to about 400 ppm each day, so none comes near the rule. Room 3 in the drift case stays above 977 ppm all day on six days.
 
 ## The agent
 
@@ -66,11 +72,12 @@ The fixed analyst and the agent on their own are from the phase 4 eval; the last
 | --- | --- | --- | --- |
 | Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 | recall 0.80 to 1.00, precision 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses the outliers and the drift | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers this run), precision 1.00 |
+| Sensor problems, 5 cases | finds 4 of 5; misses the outliers | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers in the last two runs), precision 1.00 |
+| Weekly report warns that a drifting sensor reads low | yes | not run on full reports | yes |
 | Open the windows now? | no answer | right ("yes") | right ("yes") |
-| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 1.00 |
-| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.01 to $0.05 for a question |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 0.67 to 1.00 |
+| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.007 to $0.05 for a question |
 
-The planner sent all 15 requests the right way. The finished pipeline costs more per request than the agent alone because it includes GuideSearch's answers and the Sonnet judge. The missed outliers are the run-to-run variation described under [Results and limits](Results-and-limits.md): the agent found them in both earlier runs.
+The planner sent all 15 requests the right way. The finished pipeline costs more per request than the agent alone because it includes GuideSearch's answers and the Sonnet judge. The agent found Room 1's outliers in its first two runs and missed them in the last two; see [Results and limits](Results-and-limits.md) on run-to-run variation. The fixed analyst now finds the drift through the low-reading warning, which is why it finds 4 of 5 sensor problems where it used to find 3.
 
 The agent got there in three runs. The first showed it filing problems in its answer but not as findings, and judging sensor events harmless; a prompt change for those two rules made no clear difference on its own; then logging the figure check's complaints showed most failures were the checker's fault. The prompt was adjusted on the same cases it is scored on, which flatters the agent.

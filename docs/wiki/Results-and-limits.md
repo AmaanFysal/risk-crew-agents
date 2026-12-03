@@ -14,10 +14,11 @@ The fixed analyst and the agent on their own are from phase 4; the last column i
 | --- | --- | --- | --- |
 | Full weekly report, 6 cases | recall 0.80 to 1.00 | recall 0.20 to 0.80 | recall 0.80 to 1.00, precision 1.00 |
 | Lounge at lunchtime, 2 cases | precision 0.40 to 0.67 | recall 1.00, precision 1.00 | recall 1.00, precision 1.00 |
-| Sensor problems, 5 cases | finds 3 of 5; misses the outliers and the drift | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers this run), precision 1.00 |
+| Sensor problems, 5 cases | finds 4 of 5; misses the outliers | finds 5 of 5 | finds 4 of 5 (missed Room 1's outliers in the last two runs), precision 1.00 |
+| Weekly report warns that a drifting sensor reads low | yes | not run on full reports | yes |
 | Open the windows now? | no answer | right ("yes") | right ("yes") |
-| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 1.00 |
-| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.01 to $0.05 for a question |
+| Bedrooms overnight | precision 0.20 | precision 0.50 | recall 1.00, precision 0.67 to 1.00 |
+| Cost per request | free | $0.002 to $0.012 | $0.06 to $0.07 for a full report, $0.007 to $0.05 for a question |
 
 The fixed analyst's full reports, case by case:
 
@@ -34,7 +35,7 @@ The one miss is the Lounge's Thursday PM2.5, which was lost with the data. The d
 
 ## Recovery
 
-On the finished pipeline all 12 fault runs produced a report and ended with the gate releasing it; the judge sent a section back in 6 of them. All 27 runs during the credit outage produced a report too. Details in [Faults and recovery](Faults-and-recovery.md).
+On the finished pipeline all 12 fault runs produced a report and ended with the gate releasing it; the judge sent a section back in 8 of them. All 27 runs during the credit outage produced a report too. Details in [Faults and recovery](Faults-and-recovery.md).
 
 ## Planner and judge
 
@@ -51,10 +52,10 @@ All on Claude:
 | The agent alone on a question | $0.002 to $0.008 |
 | The phase 4 agent eval, 15 requests | about $0.09 |
 | One round of the judge check, 33 Sonnet calls | about $0.52 |
-| The analyst and recovery evals on the finished pipeline | about $1.15 |
-| Everything, over the whole project | about $5 |
+| The analyst and recovery evals on the finished pipeline | about $1.20 a time |
+| Everything, over the whole project | about $6 |
 
-The Sonnet judge is most of the cost of a report. LangSmith tracing was within the free tier.
+GuideSearch's answers are most of the cost of a full report, about $0.045 of it (up to four Sonnet answers at about $0.013 each); the Sonnet judge is about $0.015 and the Haiku planner and writer well under a cent. LangSmith tracing was within the free tier.
 
 ## What the results support
 
@@ -66,5 +67,5 @@ The recovery results are solid: every fault produced a report with the problem d
 - **Tuned on the test.** The agent's prompt, the figure check and the judge were all adjusted on the same cases they are scored on. The final figures are best cases.
 - **Close to circular for the rules.** The answer keys use the same rules as the fixed analyst, so its near-perfect detection mostly measures the simulated sensor's error, which is small.
 - **Synthetic indoor data.** The scenarios are plausible but simulated, and the faults are the ones the simulator models. Real sensors fail in other ways too.
-- **The judge-scored parts of the analyst eval were never built.** Whether the agent warns about drifting readings, or says Thursday's lunch is unknown, is not scored. The second was seen in one answer read by hand; the first was not checked.
+- **One warning rule, tuned on one case.** The drift warning was written after seeing the drift case, and the healthy rooms are the only check that it does not fire wrongly. A real room that is occupied all day and night could trip it.
 - **Small sets.** Six cases, five requests, 33 judged reports.
