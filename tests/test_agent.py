@@ -265,3 +265,30 @@ async def test_described_evidence_ids_are_reduced_to_ids():
     result, stats = await run_agent(llm, make_tools(), "r", load_thresholds())
     assert result.findings[0].evidence == ["ev_01"]
     assert stats.resubmits == 0
+
+
+async def test_a_failing_tool_call_is_traced_as_an_error(monkeypatch):
+    # The agent catches tool errors and hands them back to the model, so the agent's
+    # own run ends fine; the tool's run must still end with the error.
+    from unittest.mock import MagicMock
+
+    import langsmith
+    from langsmith import run_trees
+
+    ended = []
+    original = run_trees.RunTree.end
+
+    def spy(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        ended.append((self.name, self.error))
+
+    monkeypatch.setattr(run_trees.RunTree, "end", spy)
+    t = make_tools()
+    t.failing_tools = {"device_status"}
+    with langsmith.tracing_context(enabled=True, client=MagicMock(spec=langsmith.Client)):
+        with pytest.raises(Exception, match="injected fault"):
+            await t.call("device_status", {"room": "Lounge"})
+        await t.call("list_rooms", {})
+    errors = dict(ended)
+    assert "injected fault" in errors["device_status"]
+    assert errors["list_rooms"] is None
