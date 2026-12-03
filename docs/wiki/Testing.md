@@ -4,21 +4,21 @@
 
 ## Unit tests
 
-111 tests, run with `uv run pytest` and on every push by [GitHub Actions](https://github.com/AmaanFysal/risk-crew-agents/blob/main/.github/workflows/tests.yml) together with `ruff`. None of them call the Anthropic API or need a network connection.
+121 tests, run with `uv run pytest` and on every push by [GitHub Actions](https://github.com/AmaanFysal/risk-crew-agents/blob/main/.github/workflows/tests.yml) together with `ruff`. None of them call the Anthropic API or need a network connection.
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `test_graph.py` | 8 | A normal run, injected errors and timeouts, retry counts, no retry for bugs, re-running only the rejected section, the rejection cap, resuming after a crash |
+| `test_graph.py` | 9 | A normal run, injected errors and timeouts, retry counts, no retry for bugs, re-running only the rejected section, the rejection cap, resuming after a crash |
 | `test_config.py` | 5 | Fault switches from the file and the environment, unknown switches and modes rejected |
-| `test_clients.py` | 18 | The three clients against recorded responses: history pages, error types, the outdoor cache, GuideSearch answers that are not found |
-| `test_scenarios.py` | 12 | The scenario files, and each planted problem and fault on the simulator's output |
-| `test_analysis.py` | 12 | The rules, the fixed analyst, the figure check, scoring of issues and requests |
-| `test_agent.py` | 13 | The agent loop with a scripted model: budget, resubmit, dropped findings, tool errors, refusals, the tools themselves |
-| `test_faults.py` | 9 | Fallbacks in the graph, the outdoor cache fallback, crash and resume, bad output, a failing tool |
-| `test_phase5.py` | 15 | The planner, researcher, writer and judge with fake models, including their fallbacks |
+| `test_clients.py` | 20 | The three clients against recorded responses: history pages, error types, the outdoor cache, GuideSearch answers that are not found |
+| `test_scenarios.py` | 23 | The scenario files, and each planted problem and fault on the simulator's output |
+| `test_analysis.py` | 17 | The rules, the fixed analyst and its low-reading warning, the figure check, scoring of issues, requests, drift warnings and declared gaps |
+| `test_agent.py` | 15 | The agent loop with a scripted model: budget, resubmit, dropped findings, tool errors, refusals, markup leaked into the answer, the tools themselves, and failing tools traced as errors |
+| `test_faults.py` | 11 | Fallbacks in the graph, the outdoor cache fallback, crash and resume, bad output, a failing tool |
+| `test_phase5.py` | 17 | The planner, researcher, writer and judge with fake models, including their fallbacks and the writer's own action numbers |
 | `test_api.py` | 4 | The HTTP API |
 
-Nine of the scenario tests need the simulator. They run when `VKS_DIR` points at a checkout of it and skip otherwise, so CI runs the other 102.
+Nine of the scenario tests need the simulator. They run when `VKS_DIR` points at a checkout of it and skip otherwise, so CI runs the other 112.
 
 The LLM nodes are tested with fakes that return what the Anthropic SDK returns: content blocks, a stop reason and usage for the agent; a parsed output and usage for the structured calls. That covers the parts most likely to break, such as the budget, the resubmit after a failed figure check, and every fallback, without cost or flaky calls.
 
